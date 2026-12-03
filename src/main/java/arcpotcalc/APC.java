@@ -876,8 +876,12 @@ public class APC extends Application {
             Button copyButton = new Button("이미지 복사");
             copyButton.getStyleClass().add("Buttons");
             copyButton.setPrefWidth(150);
-            ButtonPane.add(saveButton, 0, 8);
-            ButtonPane.add(copyButton, 0, 9);
+            Button exitButton = new Button("닫기");
+            exitButton.getStyleClass().add("Buttons");
+            exitButton.setPrefWidth(150);
+            ButtonPane.add(saveButton, 0, 4);
+            ButtonPane.add(copyButton, 0, 5);
+            ButtonPane.add(exitButton, 0, 6);
             infoGrid.add(ButtonPane, 1, 0);
             FullB50Grid.add(infoGrid, 5, 6);
 
@@ -915,6 +919,9 @@ public class APC extends Application {
                 content.putImage(image);
                 
                 Clipboard.getSystemClipboard().setContent(content);
+            });
+            exitButton.setOnAction(a -> {
+                FullB50Stage.close();
             });
         }
         else if (settings.get("B50ShowBigger", "Image").equals("Table")) {
@@ -1321,6 +1328,10 @@ public class APC extends Application {
             clip50.setArcHeight(40);
             B50MainTableB.setClip(clip50);
             
+            Button exitButton = new Button("닫기");
+            exitButton.getStyleClass().add("Buttons");
+            exitButton.setPrefWidth(75);
+            
             B30MainTableB.getColumns().clear();
             B30MainTableB.getColumns().add(B30RIndexB);
             B30MainTableB.getColumns().add(B30RDiffColB);
@@ -1373,20 +1384,25 @@ public class APC extends Application {
             FullB50SubGrid3.setFocusTraversable(false);
             FullB50SubGrid3.setHgap(10);
             FullB50SubGrid3.setVgap(10);
+
+            GridPane ButtonGrid = new GridPane();
+            ButtonGrid.setFocusTraversable(false);
+            ButtonGrid.setVgap(217);
             
             GridPane FullB50SubGrid4 = new GridPane();
             FullB50SubGrid4.setFocusTraversable(false);
             FullB50SubGrid4.setHgap(13);
             FullB50SubGrid4.setVgap(5);
             
-            B50MainTableB.setMinHeight(552);
-            B50MainTableB.setMinHeight(552);
-            B50MainTableB.setMaxWidth(490);
-            B50MainTableB.setMaxWidth(490);
-            
+            GridPane FullB50SubGrid5 = new GridPane();
             FullB50SubGrid1.add(B30MainTableB, 0, 0);
             FullB50SubGrid2.add(B50MainTableB, 0, 0);
-            FullB50SubGrid2.add(FullB50SubGrid3, 0, 1);
+            FullB50SubGrid2.add(FullB50SubGrid5, 0, 1);
+            
+            B50MainTableB.setMinHeight(552);
+            B50MainTableB.setMinHeight(552);
+            B50MainTableB.setMaxWidth(490);
+            B50MainTableB.setMaxWidth(490);
             
             FullB50SubGrid4.add(UsernameTitle, 0, 0);
             FullB50SubGrid4.add(BIGSPLITTER1, 1, 0);
@@ -1394,12 +1410,25 @@ public class APC extends Application {
             FullB50SubGrid4.add(PotentialTitle, 0, 1);
             FullB50SubGrid4.add(BIGSPLITTER2, 1, 1);
             FullB50SubGrid4.add(PTTTextB, 2, 1);
+
+            ButtonGrid.add(exitButton, 0, 1);
             
             FullB50SubGrid3.add(FullB50SubGrid4, 3, 3);
             FullB50SubGrid3.add(B50SubPaneB, 3, 4);
+            int FB50SG3Width = 417;
+            FullB50SubGrid3.setPrefWidth(FB50SG3Width);
+            FullB50SubGrid3.setMinWidth(FB50SG3Width);
+            FullB50SubGrid3.setMaxWidth(FB50SG3Width);
+
+            FullB50SubGrid5.add(FullB50SubGrid3, 0, 0);
+            FullB50SubGrid5.add(ButtonGrid, 1, 0);
             
             FullB50Grid.add(FullB50SubGrid1, 5, 5);
             FullB50Grid.add(FullB50SubGrid2, 6, 5);
+
+            exitButton.setOnAction(a -> {
+                FullB50Stage.close();
+            });
         }
 
         try {
