@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.ArrayList;
 
 public enum Songs {
+    APC_NO_TITLE(-1, -1, -1, "--", "--", "--", "--", "--", 0, 0, "--", 0, 0, "--", 0, 0, "--", 0, 0, "--", 0, 0, "", "", "", "", "", 0),
     Sayonara_Hatsukoi(1, 103, 0, "Sayonara Hatsukoi", "", "REDSHiFT", "", "1", 1.5, 205, "4", 4.5, 305, "7", 7, 666, "8", 8.5, 728, "", 0, 0, "", "", "", "", "", 0),
     Fairytale(1, 0, 48, "Fairytale", "Fairytale", "chitose", "", "1", 1, 336, "3", 3.5, 511, "7", 7, 782, "", 0, 0, "9", 9.5, 932, "", "", "", "", "", 0),
     Vexaria(1, 0, 48, "Vexaria", "Vexaria", "ak+q", "", "2", 2.5, 369, "5", 5, 534, "7", 7, 734, "", 0, 0, "9", 9, 785, "", "", "", "", "", 0),

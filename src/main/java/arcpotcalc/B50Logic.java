@@ -28,9 +28,9 @@ public class B50Logic {
             else {
                 TitleString = StringInput[1 + i].substring(StringInput[1 + i].indexOf("제목") + 2, StringInput[1 + i].indexOf("작곡가"));
             }
-            System.out.println(TitleString);
+            // System.out.println(TitleString);
             String ScoreRaw = StringInput[1 + i].substring(StringInput[1 + i].indexOf("작곡가"), StringInput[1 + i].indexOf("스코어"));
-            System.out.println(ScoreRaw);
+            // System.out.println(ScoreRaw);
 
             if (TitleString.length() - 3 > 0 && TitleString.substring(TitleString.length() - 3, TitleString.length()).contains("INS")) {
                 Title.add(TitleString.substring(0, TitleString.length() - 3));

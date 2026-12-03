@@ -4,54 +4,90 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 
+import java.awt.image.BufferedImage;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-
+import java.io.InputStream;
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
+
+import javax.imageio.ImageIO;
 
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.*;
 import javafx.beans.value.ChangeListener;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
+import javafx.embed.swing.SwingFXUtils;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-
+import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.image.WritableImage;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
+import javafx.scene.input.ScrollEvent;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 
 import javafx.scene.Scene;
-
+import javafx.scene.SnapshotParameters;
 import javafx.scene.shape.Rectangle;
 
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
+import javafx.stage.FileChooser;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 
 public class APC extends Application {
-    Font NanumGothicExtraBold = Font.loadFont(getClass().getResourceAsStream("/NanumFontSetup_TTF_GOTHIC/NanumGothicExtraBold.ttf"), 15);
-    Font NanumGothicBold = Font.loadFont(getClass().getResourceAsStream("/NanumFontSetup_TTF_GOTHIC/NanumGothicBold.ttf"), 15);
-    Font NanumGothic = Font.loadFont(getClass().getResourceAsStream("/NanumFontSetup_TTF_GOTHIC/NanumGothic.ttf"), 15);
-    Font NanumGothicLight = Font.loadFont(getClass().getResourceAsStream("/NanumFontSetup_TTF_GOTHIC/NanumGothicLight.ttf"), 15);
+    Font NanumGothicExtraBold = Font.loadFont(getClass().getResourceAsStream("/Fonts/NanumFontSetup_TTF_GOTHIC/NanumGothicExtraBold.ttf"), 15);
+    Font NanumGothicBold = Font.loadFont(getClass().getResourceAsStream("/Fonts/NanumFontSetup_TTF_GOTHIC/NanumGothicBold.ttf"), 15);
+    Font NanumGothic = Font.loadFont(getClass().getResourceAsStream("/Fonts/NanumFontSetup_TTF_GOTHIC/NanumGothic.ttf"), 15);
+    Font NanumGothicLight = Font.loadFont(getClass().getResourceAsStream("/Fonts/NanumFontSetup_TTF_GOTHIC/NanumGothicLight.ttf"), 15);
+    Font B50IMGNanumGothic = Font.loadFont(getClass().getResourceAsStream("/Fonts/NanumFontSetup_TTF_GOTHIC/NanumGothicBold.ttf"), 25);
+    Font NanumGothicStar = Font.loadFont(getClass().getResourceAsStream("/Fonts/NanumFontSetup_TTF_GOTHIC/NanumGothic.ttf"), 27);
+    Font Exo2Username = Font.loadFont(getClass().getResourceAsStream("/Fonts/Exo2/Exo2-Bold.ttf"), 75);
+    Font Exo2AVG = Font.loadFont(getClass().getResourceAsStream("/Fonts/Exo2/Exo2-Bold.ttf"), 30);
+    Font AVGKor = Font.loadFont(getClass().getResourceAsStream("/Fonts/NanumFontSetup_TTF_GOTHIC/NanumGothicBold.ttf"), 25);
+    Font Exo2PTT = Font.loadFont(getClass().getResourceAsStream("/Fonts/Exo2/Exo2-SemiBold.ttf"), 50);
+    Font Exo2Level = Font.loadFont(getClass().getResourceAsStream("/Fonts/Exo2/Exo2-SemiBold.ttf"), 50);
+    Font Exo2Index = Font.loadFont(getClass().getResourceAsStream("/Fonts/Exo2/Exo2-Bold.ttf"), 20);
+    Font Exo2Title = Font.loadFont(getClass().getResourceAsStream("/Fonts/Exo2/Exo2-SemiBold.ttf"), 30);
+    Font Exo2Info = Font.loadFont(getClass().getResourceAsStream("/Fonts/Exo2/Exo2-SemiBold.ttf"), 25);
+    Font FallBack = Font.loadFont(getClass().getResourceAsStream("/Fonts/Noto_Sans_Math/NotoSansMath-Regular.ttf"), 25);
+    Font FallBack2 = Font.loadFont(getClass().getResourceAsStream("/Fonts/Noto_Sans_JP/NotoSansJP-Regular.ttf"), 25);
+    Font Exo2LevelB50 = Font.loadFont(getClass().getResourceAsStream("/Fonts/Exo2/Exo2-SemiBold.ttf"), 41.7 * 0.975);
+    Font Exo2IndexB50 = Font.loadFont(getClass().getResourceAsStream("/Fonts/Exo2/Exo2-Bold.ttf"), 16.7 * 0.975);
+    Font Exo2TitleB50 = Font.loadFont(getClass().getResourceAsStream("/Fonts/Exo2/Exo2-SemiBold.ttf"), 25 * 0.975);
+    Font Exo2InfoB50 = Font.loadFont(getClass().getResourceAsStream("/Fonts/Exo2/Exo2-SemiBold.ttf"), 20.8 * 0.975);
+    Font FallBackB50 = Font.loadFont(getClass().getResourceAsStream("/Fonts/Noto_Sans_Math/NotoSansMath-Regular.ttf"), 20.8 * 0.975);
+    Font FallBack2B50 = Font.loadFont(getClass().getResourceAsStream("/Fonts/Noto_Sans_JP/NotoSansJP-Regular.ttf"), 20.8 * 0.975);
 
     private int PageIndex = 0;
 
@@ -68,6 +104,7 @@ public class APC extends Application {
     private Label scoreError = new Label("");
     private Label resultLabel = new Label(String.format("결과 포텐셜 :%n--"));
     private Label AOInputError = new Label("");
+    private Label versionLabel;
 
     private ChangeListener<String> bpListener = (obs, old, val) -> numInput();
     private ChangeListener<String> noteCountListener = (obs, old, val) -> numInput();
@@ -76,13 +113,15 @@ public class APC extends Application {
     private StackPane rootLayout;
     private StackPane contentArea;
 
-    private String version = "5.2";
+    private String version = "5.3";
     private String info = String.format("Arcaea Potential Calculator (ver. %s)", version);
     private String OS;
     
     private String Username;
     
     private TextField scoreField = new TextField();
+
+    private boolean Locked = false;
     
     /* -------------------------------------------------------------------------------------------------------------- */
     /*                                                showErrorMessage                                                */
@@ -120,22 +159,22 @@ public class APC extends Application {
         
         try {
             if (settings.get("Theme", "Light").equals("Light")) {
-                String cssPath = getClass().getResource("/css/APCLight.css").toExternalForm();
+                String cssPath = getClass().getResource("/CSS/APCLight.css").toExternalForm();
                 alertScene.getStylesheets().add(cssPath);
                 /*//System.out.println("성공");*/
             }
             else if (settings.get("Theme", "Light").equals("Dark")) {
-                String cssPath = getClass().getResource("/css/APCDark.css").toExternalForm();
+                String cssPath = getClass().getResource("/CSS/APCDark.css").toExternalForm();
                 alertScene.getStylesheets().add(cssPath);
                 /*//System.out.println("성공");*/
             }
             else if (settings.get("Theme", "Light").equals("Custom")) {
-                String cssPath = getClass().getResource("/css/APCCustom.css").toExternalForm();
+                String cssPath = getClass().getResource("/CSS/APCCustom.css").toExternalForm();
                 alertScene.getStylesheets().add(cssPath);
                 /*//System.out.println("성공");*/
             }
             else {
-                String cssPath = getClass().getResource("/css/APCLight.css").toExternalForm();
+                String cssPath = getClass().getResource("/CSS/APCLight.css").toExternalForm();
                 settings.set("Theme", "Light");
                 alertScene.getStylesheets().add(cssPath);
                 
@@ -145,19 +184,19 @@ public class APC extends Application {
             e.printStackTrace();
             try {
                 if (settings.get("Theme", "Light").equals("Light")) {
-                    alertScene.getStylesheets().add(new java.io.File("src/main/resources/css/APCLight.css").toURI().toURL().toExternalForm());
+                    alertScene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCLight.css").toURI().toURL().toExternalForm());
                     /*//System.out.println("성공");*/
                 }
                 else if (settings.get("Theme", "Light").equals("Dark")) {
-                    alertScene.getStylesheets().add(new java.io.File("src/main/resources/css/APCDark.css").toURI().toURL().toExternalForm());
+                    alertScene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCDark.css").toURI().toURL().toExternalForm());
                     /*//System.out.println("성공");*/
                 }
                 else if (settings.get("Theme", "Light").equals("Custom")) {
-                    alertScene.getStylesheets().add(new java.io.File("src/main/resources/css/APCCustom.css").toURI().toURL().toExternalForm());
+                    alertScene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCCustom.css").toURI().toURL().toExternalForm());
                     /*//System.out.println("성공");*/
                 }
                 else {
-                    alertScene.getStylesheets().add(new java.io.File("src/main/resources/css/APCCustom.css").toURI().toURL().toExternalForm());
+                    alertScene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCCustom.css").toURI().toURL().toExternalForm());
                     settings.set("Theme", "Light");
                 }
             }
@@ -417,7 +456,6 @@ public class APC extends Application {
                     isCleared = false;
                 }
             }
-            System.out.println(settings.get("PSTClearStatus", "0") + settings.get("PRSClearStatus", "0") + settings.get("FTRClearStatus", "0") + settings.get("ETRClearStatus", "0") +settings.get("BYDClearStatus", "0"));
         }
         
         SaveSelPM.setOnAction(a -> {
@@ -487,7 +525,7 @@ public class APC extends Application {
             B50jsonStarter(null);
         }
         
-        System.out.println(String.format("[%s %s] %s", song.getDiff(diffInt), song.getLevel(diffInt), song.getTitle(diffInt)));
+        // System.out.println(String.format("[%s %s] %s", song.getDiff(diffInt), song.getLevel(diffInt), song.getTitle(diffInt)));
         
         if (SDLCopy.size() > 0) {
             boolean found = false;
@@ -543,6 +581,23 @@ public class APC extends Application {
         }
         else if (score >= 0 && score < 8600000) {
             saveScoreLabelnew.setText(String.format("[D] %s", getPrettyScore(score)));
+        }
+
+        if (score == 0) {
+            SaveSelPM.setSelected(false);
+            SaveSelFR.setSelected(false);
+            SaveSelTC.setSelected(false);
+            SaveSelTL.setSelected(true);
+            ClearCheckSave.setText("L");
+            isCleared = false;
+        }
+        else if (score >= 10000000) {
+            SaveSelPM.setSelected(true);
+            SaveSelFR.setSelected(false);
+            SaveSelTC.setSelected(false);
+            SaveSelTL.setSelected(false);
+            ClearCheckSave.setText("P");
+            isCleared = true;
         }
         
         GridPane saveGrid1 = new GridPane();
@@ -612,22 +667,22 @@ public class APC extends Application {
         
         try {
             if (settings.get("Theme", "Light").equals("Light")) {
-                String cssPath = getClass().getResource("/css/APCLight.css").toExternalForm();
+                String cssPath = getClass().getResource("/CSS/APCLight.css").toExternalForm();
                 alertScene.getStylesheets().add(cssPath);
                 /*//System.out.println("성공");*/
             }
             else if (settings.get("Theme", "Light").equals("Dark")) {
-                String cssPath = getClass().getResource("/css/APCDark.css").toExternalForm();
+                String cssPath = getClass().getResource("/CSS/APCDark.css").toExternalForm();
                 alertScene.getStylesheets().add(cssPath);
                 /*//System.out.println("성공");*/
             }
             else if (settings.get("Theme", "Light").equals("Custom")) {
-                String cssPath = getClass().getResource("/css/APCCustom.css").toExternalForm();
+                String cssPath = getClass().getResource("/CSS/APCCustom.css").toExternalForm();
                 alertScene.getStylesheets().add(cssPath);
                 /*//System.out.println("성공");*/
             }
             else {
-                String cssPath = getClass().getResource("/css/APCLight.css").toExternalForm();
+                String cssPath = getClass().getResource("/CSS/APCLight.css").toExternalForm();
                 settings.set("Theme", "Light");
                 alertScene.getStylesheets().add(cssPath);
                 
@@ -637,19 +692,19 @@ public class APC extends Application {
             e.printStackTrace();
             try {
                 if (settings.get("Theme", "Light").equals("Light")) {
-                    alertScene.getStylesheets().add(new java.io.File("src/main/resources/css/APCLight.css").toURI().toURL().toExternalForm());
+                    alertScene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCLight.css").toURI().toURL().toExternalForm());
                     /*//System.out.println("성공");*/
                 }
                 else if (settings.get("Theme", "Light").equals("Dark")) {
-                    alertScene.getStylesheets().add(new java.io.File("src/main/resources/css/APCDark.css").toURI().toURL().toExternalForm());
+                    alertScene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCDark.css").toURI().toURL().toExternalForm());
                     /*//System.out.println("성공");*/
                 }
                 else if (settings.get("Theme", "Light").equals("Custom")) {
-                    alertScene.getStylesheets().add(new java.io.File("src/main/resources/css/APCCustom.css").toURI().toURL().toExternalForm());
+                    alertScene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCCustom.css").toURI().toURL().toExternalForm());
                     /*//System.out.println("성공");*/
                 }
                 else {
-                    alertScene.getStylesheets().add(new java.io.File("src/main/resources/css/APCCustom.css").toURI().toURL().toExternalForm());
+                    alertScene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCCustom.css").toURI().toURL().toExternalForm());
                     settings.set("Theme", "Light");
                 }
             }
@@ -704,7 +759,7 @@ public class APC extends Application {
     
     private void showFullB50(String title, int width, int height) {
         Stage FullB50Stage = new Stage();
-        FullB50Stage.setTitle(String.format(info + " | " +title));
+        FullB50Stage.setTitle(String.format(info + " | " + title));
         
         GridPane FullB50Grid = new GridPane();
         FullB50Grid.getStyleClass().add("Panes");
@@ -747,32 +802,632 @@ public class APC extends Application {
         
         Scene FullB50Scene = new Scene(FullB50Grid, width, height);
         
+        if (settings.get("B50ShowBigger", "Image").equals("Image")) {
+            settings.set("B50ShowBigger", "Image");
+            GridPane B50SubPaneB = new GridPane();
+            B50SubPaneB.setHgap(10);
+            B50SubPaneB.setVgap(5);
+            B50SubPaneB.add(UsernameTitle, 0, 0);
+            B50SubPaneB.add(BIGSPLITTER1, 1, 0);
+            B50SubPaneB.add(UsernameTextB, 2, 0);
+            B50SubPaneB.add(PotentialTitle, 0, 1);
+            B50SubPaneB.add(BIGSPLITTER2, 1, 1);
+            B50SubPaneB.add(PTTTextB, 2, 1);
+            B50SubPaneB.add(B10AVGTitle, 0, 2);
+            B50SubPaneB.add(B10AVGSplitter, 1, 2);
+            B50SubPaneB.add(B10AVGTextB, 2, 2);
+            B50SubPaneB.add(B30AVGTitle, 0, 3);
+            B50SubPaneB.add(B30AVGSplitter, 1, 3);
+            B50SubPaneB.add(B30AVGTextB, 2, 3);
+            B50SubPaneB.add(B50AVGTitle, 0, 4);
+            B50SubPaneB.add(B50AVGSplitter, 1, 4);
+            B50SubPaneB.add(B50AVGTextB, 2, 4);
+            B50SubPaneB.setMaxWidth(height);
+            
+            B50IMG();
+            
+            int IMGWidth = width - 100;
+            int IMGHeight = height - 260;
+            
+            ImageView B50ImageViewCopy = new ImageView(image);
+            B50ImageViewCopy.setPreserveRatio(true);
+            B50ImageViewCopy.setFitWidth(IMGWidth - 10);
+
+            final double[] zoom = {1.0};
+            final double baseWidth = 600.0;
+            
+            ScrollPane B50ScrollPane = new ScrollPane();
+            
+            B50ScrollPane.setPrefWidth(IMGWidth);
+            B50ScrollPane.setPrefHeight(IMGHeight);
+            B50ScrollPane.setMinWidth(IMGWidth);
+            B50ScrollPane.setMinHeight(IMGHeight);
+            B50ScrollPane.setMaxWidth(IMGWidth);
+            B50ScrollPane.setMaxHeight(IMGHeight);
+            B50ScrollPane.getStyleClass().add("Panes");
+            B50ScrollPane.setContent(B50ImageViewCopy);
+            
+            B50ScrollPane.addEventFilter(ScrollEvent.SCROLL, event -> {
+                if (event.isShortcutDown()) {
+                    double delta = event.getDeltaY() > 0 ? 1.1 : 0.9;
+                    zoom[0] = Math.max(0.5, Math.min(3.0, zoom[0] * delta));
+                    B50ImageViewCopy.setFitWidth(baseWidth * zoom[0]);
+                    event.consume();
+                }
+            });
+            
+            B50ImageViewCopy.setOnZoom(event -> {
+                zoom[0] = Math.max(0.5, Math.min(3.0, zoom[0] * event.getZoomFactor()));
+                B50ImageViewCopy.setFitWidth(baseWidth * zoom[0]);
+                event.consume();
+            });
+            
+            FullB50Grid.add(B50ScrollPane, 5, 5);
+            GridPane infoGrid = new GridPane();
+            infoGrid.add(B50SubPaneB, 0, 0);
+            B50SubPaneB.setPrefWidth(837);
+            B50SubPaneB.setMinWidth(837);
+            B50SubPaneB.setMaxWidth(837);
+            GridPane ButtonPane = new GridPane();
+            ButtonPane.setVgap(10);
+            Button saveButton = new Button("이미지 저장");
+            saveButton.getStyleClass().add("Buttons");
+            saveButton.setPrefWidth(150);
+            Button copyButton = new Button("이미지 복사");
+            copyButton.getStyleClass().add("Buttons");
+            copyButton.setPrefWidth(150);
+            ButtonPane.add(saveButton, 0, 8);
+            ButtonPane.add(copyButton, 0, 9);
+            infoGrid.add(ButtonPane, 1, 0);
+            FullB50Grid.add(infoGrid, 5, 6);
+
+            saveButton.setOnAction(save -> {
+                FileChooser fileChooser = new FileChooser();
+                fileChooser.setTitle("B50 차트 이미지 저장");
+                fileChooser.setInitialFileName("APC_B50.png");
+                fileChooser.getExtensionFilters().add(
+                    new FileChooser.ExtensionFilter("PNG 이미지 (*.png)", "*.png")
+                );
+
+                Window ownerWindow = saveButton.getScene().getWindow();
+                File selectedFile = fileChooser.showSaveDialog(ownerWindow);
+                
+                if (selectedFile != null) {
+                    if (!selectedFile.getName().endsWith(".png")) selectedFile = new File(selectedFile.getParentFile(), selectedFile.getName() + ".png");
+                    System.out.println(selectedFile);
+                    try {
+                        BufferedImage BI = SwingFXUtils.fromFXImage(image, null);
+                        if (BI == null) {
+                            throw new IOException("이미지를 PNG로 변환할 수 없습니다.");
+                        }
+
+                        boolean written = ImageIO.write(BI, "png", selectedFile);
+                        if (!written) {
+                            throw new IOException("PNG 라이터를 찾지 못해 저장에 실패했습니다.");
+                        }
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                }
+            });
+            copyButton.setOnAction(copy -> {
+                ClipboardContent content = new ClipboardContent();
+                content.putImage(image);
+                
+                Clipboard.getSystemClipboard().setContent(content);
+            });
+        }
+        else if (settings.get("B50ShowBigger", "Image").equals("Table")) {
+            settings.set("B50ShowBigger", "Table");
+            List<ScoreData> SDLCopy = new ArrayList<>();
+            try (FileReader reader = new FileReader(B50Location)) {
+                Type ListType = new TypeToken<List<ScoreData>>() {}.getType();
+                List<ScoreData> SDList = B50Builder.fromJson(reader, ListType);
+                if (SDList != null && !SDList.isEmpty()) {
+                    SDLCopy = new ArrayList<>(SDList);
+                    SDLCopy.sort(
+                        Comparator.comparingLong((ScoreData a) -> Math.round(a.getPotential() * 1000000.0))
+                        .reversed()
+                        .thenComparing(b -> {
+                            return b.getIndex();
+                        })
+                        .thenComparing(c -> {
+                            return c.getSong();
+                        })
+                    );
+                }
+                else {
+                    SDLCopy.clear();
+                }
+            }
+            catch (Exception e) {
+                //System.out.println("파일이 존재하지 않음");
+                B50jsonStarter(null);
+            }
+            List<ScoreData> SDL30 = new ArrayList<>();
+            List<ScoreData> SDL50 = new ArrayList<>();
+            if (SDLCopy != null && SDLCopy.size() >= 50) {
+                for (int i = 0; i < 30; i++) {
+                    SDL30.add(SDLCopy.get(i));
+                }
+                for (int j = 30; j < 50; j++) {
+                    SDL50.add(SDLCopy.get(j));
+                }
+            }
+            else if (SDLCopy != null && SDLCopy.size() >= 0 && SDLCopy.size() < 50) {
+                if (SDLCopy.size() > 30) {
+                    for (int i = 0; i < 30; i++) {
+                        SDL30.add(SDLCopy.get(i));
+                    }
+                    for (int i = 30; i < SDLCopy.size(); i++) {
+                        SDL50.add(SDLCopy.get(i));
+                    }
+                }
+                else if (SDLCopy.size() <= 30) {
+                    SDL30 = SDLCopy;
+                }
+            }
+            
+            ObservableList<ScoreData> SDL30Obs = FXCollections.observableArrayList(SDL30);
+            
+            B30RIndexB.setReorderable(false);
+            B30RIndexB.setSortable(false);
+            B30RDiffColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getDifficulty()));
+            B30RDiffColB.setReorderable(false);
+            B30RDiffColB.setSortable(false);
+            B30RLevelColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getLevel()));
+            B30RLevelColB.setReorderable(false);
+            B30RLevelColB.setSortable(false);
+            B30RTitleColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getTitle()));
+            B30RTitleColB.setReorderable(false);
+            B30RTitleColB.setSortable(false);
+            B30RGradeColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getGrade()));
+            B30RGradeColB.setReorderable(false);
+            B30RGradeColB.setSortable(false);
+            B30RClearColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getShortClearStatus()));
+            B30RClearColB.setReorderable(false);
+            B30RClearColB.setSortable(false);
+            B30RScoreColB.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getScore()).asObject());
+            B30RScoreColB.setReorderable(false);
+            B30RScoreColB.setSortable(false);
+            B30RPotentialColB.setCellValueFactory(cellData -> new SimpleDoubleProperty(cellData.getValue().getPotential()).asObject());
+            B30RPotentialColB.setReorderable(false);
+            B30RPotentialColB.setSortable(false);
+            
+            ObservableList<ScoreData> SDL50Obs = FXCollections.observableArrayList(SDL50);
+            
+            B50RIndexB.setReorderable(false);
+            B50RIndexB.setSortable(false);
+            B50RDiffColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getDifficulty()));
+            B50RDiffColB.setReorderable(false);
+            B50RDiffColB.setSortable(false);
+            B50RLevelColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getLevel()));
+            B50RLevelColB.setReorderable(false);
+            B50RLevelColB.setSortable(false);
+            B50RTitleColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getTitle()));
+            B50RTitleColB.setReorderable(false);
+            B50RTitleColB.setSortable(false);
+            B50RGradeColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getGrade()));
+            B50RGradeColB.setReorderable(false);
+            B50RGradeColB.setSortable(false);
+            B50RClearColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getShortClearStatus()));
+            B50RClearColB.setReorderable(false);
+            B50RClearColB.setSortable(false);
+            B50RScoreColB.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getScore()).asObject());
+            B50RScoreColB.setReorderable(false);
+            B50RScoreColB.setSortable(false);
+            B50RPotentialColB.setCellValueFactory(cellData -> new SimpleDoubleProperty(cellData.getValue().getPotential()).asObject());
+            B50RPotentialColB.setReorderable(false);
+            B50RPotentialColB.setSortable(false);
+            
+            
+            B30RTitleColB.setCellFactory(column -> new TableCell<ScoreData, String>() {
+                private final Tooltip tooltip = new Tooltip();
+                
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                        setTooltip(null);
+                    } else {
+                        setText(item);
+                        tooltip.setText(item);
+                        setTooltip(tooltip);
+                    }
+    
+                    TableRow<ScoreData> row = getTableRow();
+                    ScoreData SI = (row != null) ? row.getItem() : null;
+                    if (SI == null) {
+                        return;
+                    }
+    
+                    if (settings.get("B50DiffColor", "Y").equals("Y")) {
+                        String SIDiff = SI.getDifficulty();
+                        if ("PST".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #49808e");
+                        } else if ("PRS".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #90a246");
+                        } else if ("FTR".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #b95da1");
+                        } else if ("ETR".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #a178e1");
+                        } else if ("BYD".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #af4351");
+                        } else if ("INS".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #5f5ec1");
+                        }
+                    }
+                }
+            });
+            
+            B30RPotentialColB.setCellFactory(column -> new TableCell<ScoreData, Double>() {
+                @Override
+                protected void updateItem(Double item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    }
+                    else {
+                        setText(String.format("%.3f", item));
+                    }
+                }
+            });
+            
+            B30RScoreColB.setCellFactory(column -> new TableCell<ScoreData, Integer>() {
+                @Override
+                protected void updateItem(Integer item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        String commaScore = String.format("%,d", item);
+                        String commaScoreB = commaScore.replace(",", "\'");
+                        
+                        String zeros = "00\'000\'000";
+                        
+                        setText(zeros.substring(0, 10 - commaScoreB.length()) + commaScoreB);
+                    }
+                }
+            });
+            
+            B30RIndexB.setCellFactory(column -> new TableCell<ScoreData, String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty) {
+                        setText(null);
+                    } else {
+                        setText(String.valueOf(getIndex() + 1));
+                    }
+    
+                    if (getIndex() < 10) {
+                        setStyle("-fx-text-fill: #aa9a33");
+                    }
+                    else {
+                        setStyle("");
+                    }
+                }
+            });
+    
+            B30RClearColB.setCellFactory(column -> new TableCell<ScoreData, String>() {
+                @Override 
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty) {
+                        setText(null);
+                    }
+                    else {
+                        setText(item);
+                    }
+    
+                    TableRow<ScoreData> row = getTableRow();
+                    ScoreData SI = (row != null) ? row.getItem() : null;
+                    if (SI == null) {
+                        return;
+                    }
+    
+                    if (settings.get("B50ClearColor", "Y").equals("Y")) {
+                        String SIClr = SI.getShortClearStatus();
+                        if ("P".equals(SIClr)) {
+                            setStyle("-fx-text-fill: #1d83dc");
+                        } else if ("F".equals(SIClr)) {
+                            setStyle("-fx-text-fill: #ae2ed9");
+                        } else if ("C".equals(SIClr)) {
+                            setStyle("");
+                        } else if ("L".equals(SIClr)) {
+                            setStyle("-fx-text-fill: #b02828");
+                        }
+                    }
+                }
+            });
+            
+            B50RTitleColB.setCellFactory(column -> new TableCell<ScoreData, String>() {
+                private final Tooltip tooltip = new Tooltip();
+                
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                        setTooltip(null);
+                    } else {
+                        setText(item);
+                        tooltip.setText(item);
+                        setTooltip(tooltip);
+                    }
+    
+                    TableRow<ScoreData> row = getTableRow();
+                    ScoreData SI = (row != null) ? row.getItem() : null;
+                    if (SI == null) {
+                        return;
+                    }
+    
+                    if (settings.get("B50DiffColor", "Y").equals("Y")) {
+                        String SIDiff = SI.getDifficulty();
+                        if ("PST".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #49808e");
+                        } else if ("PRS".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #90a246");
+                        } else if ("FTR".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #b95da1");
+                        } else if ("ETR".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #a178e1");
+                        } else if ("BYD".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #af4351");
+                        } else if ("INS".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #5f5ec1");
+                        }
+                    }
+                }
+            });
+            
+            B50RPotentialColB.setCellFactory(column -> new TableCell<ScoreData, Double>() {
+                @Override
+                protected void updateItem(Double item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    }
+                    else {
+                        setText(String.format("%.3f", item));
+                    }
+                }
+            });
+            
+            B50RScoreColB.setCellFactory(column -> new TableCell<ScoreData, Integer>() {
+                @Override
+                protected void updateItem(Integer item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        String commaScore = String.format("%,d", item);
+                        String commaScoreB = commaScore.replace(",", "\'");
+                        
+                        String zeros = "00\'000\'000";
+                        
+                        setText(zeros.substring(0, 10 - commaScoreB.length()) + commaScoreB);
+                    }
+                }
+            });
+            
+            B50RIndexB.setCellFactory(column -> new TableCell<ScoreData, String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty) {
+                        setText(null);
+                    } else {
+                        setText(String.valueOf(getIndex() + 31));
+                    }
+                }
+            });
+    
+            B50RClearColB.setCellFactory(column -> new TableCell<ScoreData, String>() {
+                @Override 
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty) {
+                        setText(null);
+                    }
+                    else {
+                        setText(item);
+                    }
+    
+                    TableRow<ScoreData> row = getTableRow();
+                    ScoreData SI = (row != null) ? row.getItem() : null;
+                    if (SI == null) {
+                        return;
+                    }
+    
+                    if (settings.get("B50ClearColor", "Y").equals("Y")) {
+                        String SIClr = SI.getShortClearStatus();
+                        if ("P".equals(SIClr)) {
+                            setStyle("-fx-text-fill: #1d83dc");
+                        } else if ("F".equals(SIClr)) {
+                            setStyle("-fx-text-fill: #ae2ed9");
+                        } else if ("C".equals(SIClr)) {
+                            setStyle("");
+                        } else if ("L".equals(SIClr)) {
+                            setStyle("-fx-text-fill: #b02828");
+                        }
+                    }
+                }
+            });
+            
+            int B50RIWidth = 25;
+            B30RIndexB.setMinWidth(B50RIWidth);
+            B30RIndexB.setMaxWidth(B50RIWidth);
+            B50RIndexB.setMinWidth(B50RIWidth);
+            B50RIndexB.setMaxWidth(B50RIWidth);
+            
+            int B50RDWidth = 35;
+            B30RDiffColB.setMinWidth(B50RDWidth);
+            B30RDiffColB.setMaxWidth(B50RDWidth);
+            B50RDiffColB.setMinWidth(B50RDWidth);
+            B50RDiffColB.setMaxWidth(B50RDWidth);
+            
+            int B50RLWidth = 35;
+            B30RLevelColB.setMinWidth(B50RLWidth);
+            B30RLevelColB.setMaxWidth(B50RLWidth);
+            B50RLevelColB.setMinWidth(B50RLWidth);
+            B50RLevelColB.setMaxWidth(B50RLWidth);
+            
+            int B50RTWidth = 180;
+            B30RTitleColB.setMinWidth(B50RTWidth);
+            B30RTitleColB.setMaxWidth(B50RTWidth);
+            B50RTitleColB.setMinWidth(B50RTWidth);
+            B50RTitleColB.setMaxWidth(B50RTWidth);
+            
+            int B50RGWidth = 35;
+            B30RGradeColB.setMinWidth(B50RGWidth);
+            B30RGradeColB.setMaxWidth(B50RGWidth);
+            B50RGradeColB.setMinWidth(B50RGWidth);
+            B50RGradeColB.setMaxWidth(B50RGWidth);
+            
+            int B50RCWidth = 35;
+            B30RClearColB.setMinWidth(B50RCWidth);
+            B30RClearColB.setMaxWidth(B50RCWidth);
+            B50RClearColB.setMinWidth(B50RCWidth);
+            B50RClearColB.setMaxWidth(B50RCWidth);
+            
+            int B50RSWidth = 85;
+            B30RScoreColB.setMinWidth(B50RSWidth);
+            B30RScoreColB.setMaxWidth(B50RSWidth);
+            B50RScoreColB.setMinWidth(B50RSWidth);
+            B50RScoreColB.setMaxWidth(B50RSWidth);
+            
+            int B50RPWidth = 50;
+            B30RPotentialColB.setMinWidth(B50RPWidth);
+            B30RPotentialColB.setMaxWidth(B50RPWidth);
+            B50RPotentialColB.setMinWidth(B50RPWidth);
+            B50RPotentialColB.setMaxWidth(B50RPWidth);
+            
+            B30MainTableB.setItems(SDL30Obs);
+            B50MainTableB.setItems(SDL50Obs);
+            
+            Rectangle clip30 = new Rectangle();
+            clip30.widthProperty().bind(B30MainTableB.widthProperty());
+            clip30.heightProperty().bind(B30MainTableB.heightProperty());
+            clip30.setArcWidth(40);
+            clip30.setArcHeight(40);
+            B30MainTableB.setClip(clip30);
+            
+            Rectangle clip50 = new Rectangle();
+            clip50.widthProperty().bind(B50MainTableB.widthProperty());
+            clip50.heightProperty().bind(B50MainTableB.heightProperty());
+            clip50.setArcWidth(40);
+            clip50.setArcHeight(40);
+            B50MainTableB.setClip(clip50);
+            
+            B30MainTableB.getColumns().clear();
+            B30MainTableB.getColumns().add(B30RIndexB);
+            B30MainTableB.getColumns().add(B30RDiffColB);
+            B30MainTableB.getColumns().add(B30RLevelColB);
+            B30MainTableB.getColumns().add(B30RTitleColB);
+            B30MainTableB.getColumns().add(B30RGradeColB);
+            B30MainTableB.getColumns().add(B30RClearColB);
+            B30MainTableB.getColumns().add(B30RScoreColB);
+            B30MainTableB.getColumns().add(B30RPotentialColB);
+            
+            B50MainTableB.getColumns().clear();
+            B50MainTableB.getColumns().add(B50RIndexB);
+            B50MainTableB.getColumns().add(B50RDiffColB);
+            B50MainTableB.getColumns().add(B50RLevelColB);
+            B50MainTableB.getColumns().add(B50RTitleColB);
+            B50MainTableB.getColumns().add(B50RGradeColB);
+            B50MainTableB.getColumns().add(B50RClearColB);
+            B50MainTableB.getColumns().add(B50RScoreColB);
+            B50MainTableB.getColumns().add(B50RPotentialColB);
+            
+            B30MainTableB.setMinHeight(812);
+            B30MainTableB.setMinHeight(812);
+            B30MainTableB.setMaxWidth(490);
+            B30MainTableB.setMaxWidth(490);
+            
+            GridPane B50SubPaneB = new GridPane();
+            B50SubPaneB.setHgap(10);
+            B50SubPaneB.setVgap(5);
+            B50SubPaneB.add(B10AVGTitle, 0, 0);
+            B50SubPaneB.add(B10AVGSplitter, 1, 0);
+            B50SubPaneB.add(B10AVGTextB, 2, 0);
+            B50SubPaneB.add(B30AVGTitle, 0, 1);
+            B50SubPaneB.add(B30AVGSplitter, 1, 1);
+            B50SubPaneB.add(B30AVGTextB, 2, 1);
+            B50SubPaneB.add(B50AVGTitle, 0, 2);
+            B50SubPaneB.add(B50AVGSplitter, 1, 2);
+            B50SubPaneB.add(B50AVGTextB, 2, 2);
+            
+            GridPane FullB50SubGrid1 = new GridPane();
+            FullB50SubGrid1.setFocusTraversable(false);
+            FullB50SubGrid1.setHgap(10);
+            FullB50SubGrid1.setVgap(10);
+            
+            GridPane FullB50SubGrid2 = new GridPane();
+            FullB50SubGrid2.setFocusTraversable(false);
+            FullB50SubGrid2.setHgap(10);
+            FullB50SubGrid2.setVgap(10);
+            
+            GridPane FullB50SubGrid3 = new GridPane();
+            FullB50SubGrid3.setFocusTraversable(false);
+            FullB50SubGrid3.setHgap(10);
+            FullB50SubGrid3.setVgap(10);
+            
+            GridPane FullB50SubGrid4 = new GridPane();
+            FullB50SubGrid4.setFocusTraversable(false);
+            FullB50SubGrid4.setHgap(13);
+            FullB50SubGrid4.setVgap(5);
+            
+            B50MainTableB.setMinHeight(552);
+            B50MainTableB.setMinHeight(552);
+            B50MainTableB.setMaxWidth(490);
+            B50MainTableB.setMaxWidth(490);
+            
+            FullB50SubGrid1.add(B30MainTableB, 0, 0);
+            FullB50SubGrid2.add(B50MainTableB, 0, 0);
+            FullB50SubGrid2.add(FullB50SubGrid3, 0, 1);
+            
+            FullB50SubGrid4.add(UsernameTitle, 0, 0);
+            FullB50SubGrid4.add(BIGSPLITTER1, 1, 0);
+            FullB50SubGrid4.add(UsernameTextB, 2, 0);
+            FullB50SubGrid4.add(PotentialTitle, 0, 1);
+            FullB50SubGrid4.add(BIGSPLITTER2, 1, 1);
+            FullB50SubGrid4.add(PTTTextB, 2, 1);
+            
+            FullB50SubGrid3.add(FullB50SubGrid4, 3, 3);
+            FullB50SubGrid3.add(B50SubPaneB, 3, 4);
+            
+            FullB50Grid.add(FullB50SubGrid1, 5, 5);
+            FullB50Grid.add(FullB50SubGrid2, 6, 5);
+        }
+
         try {
-            Image icon = new Image(getClass().getResourceAsStream("/APC_black.jpg"));
+            Image icon = new Image(getClass().getResourceAsStream("/Icons/APC_black.jpg"));
             FullB50Stage.getIcons().add(icon);
         }
         catch (Exception e) {
-            FullB50Stage.getIcons().add(new Image("src/main/resources/APC_black.jpg"));
+            FullB50Stage.getIcons().add(new Image("src/main/resources/Icons/APC_black.jpg"));
         }
         
         try {
             if (settings.get("Theme", "Light").equals("Light")) {
-                String cssPath = getClass().getResource("/css/APCLight.css").toExternalForm();
+                String cssPath = getClass().getResource("/CSS/APCLight.css").toExternalForm();
                 FullB50Scene.getStylesheets().add(cssPath);
                 /*//System.out.println("성공");*/
             }
             else if (settings.get("Theme", "Light").equals("Dark")) {
-                String cssPath = getClass().getResource("/css/APCDark.css").toExternalForm();
+                String cssPath = getClass().getResource("/CSS/APCDark.css").toExternalForm();
                 FullB50Scene.getStylesheets().add(cssPath);
                 /*//System.out.println("성공");*/
             }
             else if (settings.get("Theme", "Light").equals("Custom")) {
-                String cssPath = getClass().getResource("/css/APCCustom.css").toExternalForm();
+                String cssPath = getClass().getResource("/CSS/APCCustom.css").toExternalForm();
                 FullB50Scene.getStylesheets().add(cssPath);
                 /*//System.out.println("성공");*/
             }
             else {
-                String cssPath = getClass().getResource("/css/APCLight.css").toExternalForm();
+                String cssPath = getClass().getResource("/CSS/APCLight.css").toExternalForm();
                 settings.set("Theme", "Light");
                 FullB50Scene.getStylesheets().add(cssPath);
                 
@@ -782,19 +1437,19 @@ public class APC extends Application {
             e.printStackTrace();
             try {
                 if (settings.get("Theme", "Light").equals("Light")) {
-                    FullB50Scene.getStylesheets().add(new java.io.File("src/main/resources/css/APCLight.css").toURI().toURL().toExternalForm());
+                    FullB50Scene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCLight.css").toURI().toURL().toExternalForm());
                     /*//System.out.println("성공");*/
                 }
                 else if (settings.get("Theme", "Light").equals("Dark")) {
-                    FullB50Scene.getStylesheets().add(new java.io.File("src/main/resources/css/APCDark.css").toURI().toURL().toExternalForm());
+                    FullB50Scene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCDark.css").toURI().toURL().toExternalForm());
                     /*//System.out.println("성공");*/
                 }
                 else if (settings.get("Theme", "Light").equals("Custom")) {
-                    FullB50Scene.getStylesheets().add(new java.io.File("src/main/resources/css/APCCustom.css").toURI().toURL().toExternalForm());
+                    FullB50Scene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCCustom.css").toURI().toURL().toExternalForm());
                     /*//System.out.println("성공");*/
                 }
                 else {
-                    FullB50Scene.getStylesheets().add(new java.io.File("src/main/resources/css/APCCustom.css").toURI().toURL().toExternalForm());
+                    FullB50Scene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCCustom.css").toURI().toURL().toExternalForm());
                     settings.set("Theme", "Light");
                 }
             }
@@ -804,7 +1459,150 @@ public class APC extends Application {
             }
         }
         
-        List<ScoreData> SDLCopy = new ArrayList<>();
+        FullB50Stage.setScene(FullB50Scene);
+        FullB50Stage.setResizable(false);
+        FullB50Stage.initModality(Modality.APPLICATION_MODAL);
+        FullB50Stage.showAndWait();
+    }
+    
+    /* -------------------------------------------------------------------------------------------------------------- */
+    /*                                                     WLabel                                                     */
+    /* -------------------------------------------------------------------------------------------------------------- */
+    
+    private Label WLabel(String text) {
+        Label label = new Label(text);
+        label.setWrapText(true);
+        label.setMaxWidth(Double.MAX_VALUE);
+        return label;
+    }
+    
+    /* -------------------------------------------------------------------------------------------------------------- */
+    /*                                                     B50IMG                                                     */
+    /* -------------------------------------------------------------------------------------------------------------- */
+    
+    WritableImage image;
+    ImageView B50ImageView;
+
+    private Label UsernameTextI = new Label();
+    private Label UserStarTextI = new Label();
+    private Label UserPTTTextI = new Label();
+    private Label B50DateTextI = new Label("B10 평균: --");
+    private Label B30AVGTextI = new Label("B30 평균: --");
+    private Label B50AVGTextI = new Label("B50 평균: --");
+
+    private String UserPTTI;
+    private String UserStar;
+    private String B10AVGI;
+    private String B30AVGI;
+    private String B50AVGI;
+
+    public Image loadImage(String Path) {
+        InputStream is = getClass().getResourceAsStream(Path);
+        if (is == null) {
+            System.out.println("File Not Found: " + Path);
+            return null;
+        }
+        return new Image(is, 0, 0, true, true);
+    }
+
+    public void B50IMGCardAdder(Pane pane, String path, int x, int y) {
+        InputStream is = getClass().getResourceAsStream(path);
+        if (is == null) {
+            System.out.println("File not found: " + path);
+            return;
+        }
+        Image image = new Image(is, 480, 137, true, true);
+        ImageView Glow = new ImageView(image);
+        GaussianBlur GB = new GaussianBlur(32);
+        Glow.setEffect(GB);
+        Glow.setOpacity(0.7);
+        ImageView imageView = new ImageView(image);
+        Glow.setLayoutX(x);
+        Glow.setLayoutY(y);
+        imageView.setLayoutX(x);
+        imageView.setLayoutY(y);
+
+        pane.getChildren().add(Glow);
+        pane.getChildren().add(imageView);
+    }
+
+    public void B50BackGroundAdder(Pane pane, String path) {
+        InputStream is = getClass().getResourceAsStream(path);
+        if (is == null) {
+            System.out.println("File not found: " + path);
+            return;
+        }
+        
+        Image image = new Image(is, 3000, 2870, true, true);
+        ImageView imageView = new ImageView(image);
+        imageView.setLayoutX(0);
+        imageView.setLayoutY(0);
+
+        pane.getChildren().add(imageView);
+    }
+
+    public void B50CustomBackGroundAdder(Pane pane, String path) {
+        java.nio.file.Path filePath = java.nio.file.Path.of(path);
+        if (!java.nio.file.Files.exists(filePath)) {
+            System.out.println("File not found: " + path);
+            return;
+        }
+
+        try (InputStream is = java.nio.file.Files.newInputStream(filePath)) {
+            Image image = new Image(is); // 먼저 원본 비율대로 로드
+            ImageView imageView = new ImageView(image);
+            imageView.setPreserveRatio(true);
+            imageView.setSmooth(true);
+
+            double targetWidth = 3000.0;
+            double targetHeight = 2870.0;
+            double targetRatio = targetWidth / targetHeight;
+
+            Runnable applyCrop = () -> {
+                double imgW = image.getWidth();
+                double imgH = image.getHeight();
+                if (imgW <= 0 || imgH <= 0) return;
+
+                double imgRatio = imgW / imgH;
+                double vpX = 0, vpY = 0, vpW = imgW, vpH = imgH;
+
+                if (imgRatio > targetRatio) {
+                    vpW = imgH * targetRatio;
+                    vpX = (imgW - vpW) / 2.0;
+                } else if (imgRatio < targetRatio) {
+                    vpH = imgW / targetRatio;
+                    vpY = (imgH - vpH) / 2.0;
+                }
+
+                imageView.setViewport(new javafx.geometry.Rectangle2D(vpX, vpY, vpW, vpH));
+                imageView.setFitWidth(targetWidth);
+                imageView.setFitHeight(targetHeight);
+                imageView.setLayoutX(0);
+                imageView.setLayoutY(0);
+            };
+
+            if (image.getWidth() > 0 && image.getHeight() > 0) {
+                applyCrop.run();
+            } else {
+                image.widthProperty().addListener((obs, oldV, newV) -> applyCrop.run());
+                image.heightProperty().addListener((obs, oldV, newV) -> applyCrop.run());
+            }
+
+            pane.getChildren().add(imageView);
+        }
+        catch (java.io.IOException e) {
+            System.out.println("Failed to load file: " + path);
+        }
+    }
+
+    private void B50IMG() {
+        Stage B50IMGStage = new Stage();
+        B50IMGStage.setTitle("B50 이미지");
+        
+        GridPane B50IMGGrid = new GridPane();
+        B50IMGGrid.setHgap(10);
+        B50IMGGrid.setVgap(10);
+
         try (FileReader reader = new FileReader(B50Location)) {
             Type ListType = new TypeToken<List<ScoreData>>() {}.getType();
             List<ScoreData> SDList = B50Builder.fromJson(reader, ListType);
@@ -822,485 +1620,417 @@ public class APC extends Application {
                 );
             }
             else {
+                B50jsonStarter(null);
                 SDLCopy.clear();
             }
         }
         catch (Exception e) {
-            //System.out.println("파일이 존재하지 않음");
+            e.printStackTrace();
+            System.out.println("파일이 존재하지 않음");
             B50jsonStarter(null);
         }
-        List<ScoreData> SDL30 = new ArrayList<>();
-        List<ScoreData> SDL50 = new ArrayList<>();
-        if (SDLCopy != null && SDLCopy.size() >= 50) {
-            for (int i = 0; i < 30; i++) {
-                SDL30.add(SDLCopy.get(i));
-            }
-            for (int j = 30; j < 50; j++) {
-                SDL50.add(SDLCopy.get(j));
+
+        int size;
+        if (SDLCopy.size() < 59) {
+            if (SDLCopy == null) size = 0;
+            else size = SDLCopy.size();
+            for (int i = 0; i < 50 - size; i++) {
+                SDLCopy.add(new ScoreData(Songs.APC_NO_TITLE, -1, "--", "--", "--", "--", 0, "Track Lost", 0));
             }
         }
-        else if (SDLCopy != null && SDLCopy.size() >= 0 && SDLCopy.size() < 50) {
-            if (SDLCopy.size() > 30) {
-                for (int i = 0; i < 30; i++) {
-                    SDL30.add(SDLCopy.get(i));
+
+        // for (int i = 0; i < 50; i++) System.out.println(SDLCopy.get(i).getTitle());
+        
+        Pane B50IMG = new Pane();
+        B50IMG.getStyleClass().add("Panes");
+        B50IMG.setPrefSize(3000, 2870);
+        B50IMG.setMinWidth(Pane.USE_PREF_SIZE);
+        B50IMG.setMinHeight(Pane.USE_PREF_SIZE);
+        B50IMG.setMaxWidth(Pane.USE_PREF_SIZE);
+        B50IMG.setMaxHeight(Pane.USE_PREF_SIZE);
+        B50IMGGrid.add(B50IMG, 0, 0);
+
+        File B50CustomBackGroundLocationPNG = new File(System.getProperty("user.home"), ".APC/BackGrounds/BackGround.png");
+        File B50CustomBackGroundLocationJPG = new File(System.getProperty("user.home"), ".APC/BackGrounds/BackGround.jpg");
+
+        File parentDir = B50CustomBackGroundLocationPNG.getParentFile();
+        if (parentDir != null && !parentDir.exists()) {
+            parentDir.mkdirs();
+        }
+        
+        if (B50CustomBackGroundLocationJPG.exists() || B50CustomBackGroundLocationPNG.exists()) {
+            if (B50CustomBackGroundLocationPNG.exists()) {
+                B50CustomBackGroundAdder(B50IMG, B50CustomBackGroundLocationPNG.getPath());
+            }
+            else if (B50CustomBackGroundLocationJPG.exists()) {
+                B50CustomBackGroundAdder(B50IMG, B50CustomBackGroundLocationJPG.getPath());
+            }
+        }
+        else {
+            B50BackGroundAdder(B50IMG, "/B50Assets/BackGrounds/B50IMGBG.png");
+        }
+        B50BackGroundAdder(B50IMG, "/B50Assets/BackGrounds/NamePlate.png");
+
+        // PTT = 13.500;
+        UserPTTI = String.format("%.3f", PTT);
+        if (settings.get("B50ShowPTT", "Show").equals("DontShow")) {
+            settings.set("B50ShowPTT", "DontShow");
+            B50BackGroundAdder(B50IMG, "/B50Assets/BackGrounds/NoPTT.png");
+        }
+        else if (0 <= PTT && PTT < 3) B50BackGroundAdder(B50IMG, "/B50Assets/BackGrounds/0PTT.png");
+        else if (3 <= PTT && PTT < 7) B50BackGroundAdder(B50IMG, "/B50Assets/BackGrounds/3PTT.png");
+        else if (7 <= PTT && PTT < 11) B50BackGroundAdder(B50IMG, "/B50Assets/BackGrounds/7PTT.png");
+        else if (11 <= PTT && PTT < 12) B50BackGroundAdder(B50IMG, "/B50Assets/BackGrounds/11PTT.png");
+        else if (12 <= PTT && PTT < 13) B50BackGroundAdder(B50IMG, "/B50Assets/BackGrounds/12PTT.png");
+        else if (12 <= PTT && PTT < 14) B50BackGroundAdder(B50IMG, "/B50Assets/BackGrounds/13PTT.png");
+        else B50BackGroundAdder(B50IMG, "/B50Assets/BackGrounds/NoPTT.png");
+        // System.out.println(UserPTTI);
+
+        if (PTT >= 12.000 && PTT < 12.500) {
+            UserStar = "★";
+        }
+        else if (PTT >= 12.500 && PTT < 13.000) {
+            UserStar = "★★";
+        }
+        else if (PTT >= 13.000 && PTT < 13.500) {
+            UserStar = "★★★";
+        }
+        else if (PTT >= 13.500 && PTT < 13.999) {
+            UserStar = "★★★★";
+        }
+        else {
+            UserStar = "";
+        }
+
+        if (settings.get("B50ShowPTT", "Show").equals("DontShow")) {
+            settings.set("B50ShowPTT", "DontShow");
+            UserPTTI = "--";
+            UserStar = "";
+        }
+
+        UsernameTextI.setPrefWidth(500);
+        UsernameTextI.setText(Username);
+        UsernameTextI.setFont(Exo2Username);
+        UsernameTextI.setStyle("-fx-text-fill: #333333");
+        UsernameTextI.setLayoutX(125);
+        UsernameTextI.setLayoutY(125);
+        B50IMG.getChildren().add(UsernameTextI);
+        
+        Text UserPTTTextBG = new Text(UserPTTI);
+        UserPTTTextBG.setFont(Exo2PTT);
+        UserPTTTextBG.setStyle("-fx-fill: #333333");
+        UserPTTTextBG.setStroke(javafx.scene.paint.Color.web("#333333"));
+        UserPTTTextBG.setStrokeWidth(5);
+        UserPTTTextBG.layoutXProperty().bind(
+            Bindings.createDoubleBinding(
+                () -> 702.75 - UserPTTTextBG.getLayoutBounds().getWidth() / 2.0,
+                UserPTTTextBG.layoutBoundsProperty()
+            )
+        );
+        UserPTTTextBG.setLayoutY(248);
+        B50IMG.getChildren().add(UserPTTTextBG);
+
+        UserPTTTextI.setText(UserPTTI);
+        UserPTTTextI.setFont(Exo2PTT);
+        UserPTTTextI.setStyle("-fx-text-fill: #d8d8d8");
+        UserPTTTextI.layoutXProperty().bind(
+            Bindings.createDoubleBinding(
+                () -> 702.75 - UserPTTTextI.getLayoutBounds().getWidth() / 2.0,
+                UserPTTTextI.layoutBoundsProperty()
+            )
+        );
+        UserPTTTextI.setLayoutY(198);
+        B50IMG.getChildren().add(UserPTTTextI);
+
+        Text UserStarTextBG = new Text(UserStar);
+        UserStarTextBG.setFont(NanumGothicStar);
+        UserStarTextBG.setStyle("-fx-fill: #333333");
+        UserStarTextBG.setStroke(javafx.scene.paint.Color.web("#333333"));
+        UserStarTextBG.setStrokeWidth(5);
+        UserStarTextBG.layoutXProperty().bind(
+            Bindings.createDoubleBinding(
+                () -> 702.5 - UserStarTextBG.getLayoutBounds().getWidth() / 2.0,
+                UserStarTextBG.layoutBoundsProperty()
+            )
+        );
+        UserStarTextBG.setLayoutY(275);
+        B50IMG.getChildren().add(UserStarTextBG);
+        
+        UserStarTextI.setText(UserStar);
+        UserStarTextI.setFont(NanumGothicStar);
+        UserStarTextI.layoutXProperty().bind(
+            Bindings.createDoubleBinding(
+                () -> 702.75 - UserStarTextI.getLayoutBounds().getWidth() / 2.0,
+                UserStarTextI.layoutBoundsProperty()
+            )
+        );
+        UserStarTextI.setStyle("-fx-text-fill: #d8d8d8");
+        UserStarTextI.setLayoutY(249);
+        B50IMG.getChildren().add(UserStarTextI);
+
+        Label B10AVGKorTextI = new Label("평균:");
+        B10AVGKorTextI.setFont(AVGKor);
+        B10AVGKorTextI.setStyle("-fx-text-fill: #333333");
+        B10AVGKorTextI.setLayoutX(195);
+        B10AVGKorTextI.setLayoutY(232.5);
+        B50IMG.getChildren().add(B10AVGKorTextI);
+        B50DateTextI.setText(String.format("B10\t\t\t" + B10AVGI));
+        B50DateTextI.setFont(Exo2AVG);
+        B50DateTextI.setStyle("-fx-text-fill: #333333");
+        B50DateTextI.setLayoutX(125);
+        B50DateTextI.setLayoutY(230);
+        B50IMG.getChildren().add(B50DateTextI);
+        
+        Label B30AVGKorTextI = new Label("평균:");
+        B30AVGKorTextI.setFont(AVGKor);
+        B30AVGKorTextI.setStyle("-fx-text-fill: #333333");
+        B30AVGKorTextI.setLayoutX(195);
+        B30AVGKorTextI.setLayoutY(277.5);
+        B50IMG.getChildren().add(B30AVGKorTextI);
+        B30AVGTextI.setText(String.format("B30\t\t" + B30AVGI));
+        B30AVGTextI.setFont(Exo2AVG);
+        B30AVGTextI.setStyle("-fx-text-fill: #333333");
+        B30AVGTextI.setLayoutX(125);
+        B30AVGTextI.setLayoutY(275);
+        B50IMG.getChildren().add(B30AVGTextI);
+        
+        Label B50AVGKorTextI = new Label("평균:");
+        B50AVGKorTextI.setFont(AVGKor);
+        B50AVGKorTextI.setStyle("-fx-text-fill: #333333");
+        B50AVGKorTextI.setLayoutX(195);
+        B50AVGKorTextI.setLayoutY(322.5);
+        B50IMG.getChildren().add(B50AVGKorTextI);
+        B50AVGTextI.setText(String.format("B50\t\t" + B50AVGI));
+        B50AVGTextI.setFont(Exo2AVG);
+        B50AVGTextI.setStyle("-fx-text-fill: #333333");
+        B50AVGTextI.setLayoutX(125);
+        B50AVGTextI.setLayoutY(320);
+        B50IMG.getChildren().add(B50AVGTextI);
+
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
+        String formattedDate = today.format(DateTimeFormatter.ofPattern("yyyy/MM/dd"));
+        
+        Label B50DateTextI = new Label(formattedDate);
+        B50DateTextI.setText(String.format("Generated on:%n" + formattedDate));
+        B50DateTextI.setFont(Exo2AVG);
+        B50DateTextI.setStyle("-fx-text-fill: #333333");
+        B50DateTextI.setLayoutX(2525);
+        B50DateTextI.setLayoutY(220);
+        B50IMG.getChildren().add(B50DateTextI);
+        
+        int[] cardIndex_x = {100, 680, 1260, 1840, 2420};
+        int[] cardIndex_y = {500, 737, 974, 1211, 1448, 1685, 1922, 2159, 2396, 2633};
+
+        for (int index = 0; index < 50; index++) {
+            final int ci = index;
+            int x = index%5;
+            int y = index/5;
+            ScoreData B50IMGSong;
+            B50IMGSong = SDLCopy.get(index);
+            if (B50IMGSong.getDifficulty().equals("INS")) {
+                B50IMGCardAdder(B50IMG, "/B50Assets/Cards/INSCard.png", cardIndex_x[x], cardIndex_y[y]);
+            }
+            else if (B50IMGSong.getDifficulty().equals("BYD")) {
+                B50IMGCardAdder(B50IMG, "/B50Assets/Cards/BYDCard.png", cardIndex_x[x], cardIndex_y[y]);
+            }
+            else if (B50IMGSong.getDifficulty().equals("ETR")) {
+                B50IMGCardAdder(B50IMG, "/B50Assets/Cards/ETRCard.png", cardIndex_x[x], cardIndex_y[y]);
+            }
+            else if (B50IMGSong.getDifficulty().equals("FTR")) {
+                B50IMGCardAdder(B50IMG, "/B50Assets/Cards/FTRCard.png", cardIndex_x[x], cardIndex_y[y]);
+            }
+            else if (B50IMGSong.getDifficulty().equals("PRS")) {
+                B50IMGCardAdder(B50IMG, "/B50Assets/Cards/PRSCard.png", cardIndex_x[x], cardIndex_y[y]);
+            }
+            else if (B50IMGSong.getDifficulty().equals("PST")) {
+                B50IMGCardAdder(B50IMG, "/B50Assets/Cards/PSTCard.png", cardIndex_x[x], cardIndex_y[y]);
+            }
+            else {
+                B50IMGCardAdder(B50IMG, "/B50Assets/Cards/NoDataCard.png", cardIndex_x[x], cardIndex_y[y]);
+            }
+            Label B50IMGLevelLabel = new Label(B50IMGSong.getLevel());
+            B50IMGLevelLabel.setFont(Exo2Level);
+            B50IMGLevelLabel.setStyle("-fx-text-fill: #d8d8d8");
+            B50IMGLevelLabel.layoutXProperty().bind(
+                Bindings.createDoubleBinding(
+                    () -> 70 + cardIndex_x[ci%5] - B50IMGLevelLabel.getLayoutBounds().getWidth() / 2.0,
+                    B50IMGLevelLabel.layoutBoundsProperty()
+                )
+            );
+            B50IMGLevelLabel.layoutYProperty().bind(
+                Bindings.createDoubleBinding(
+                    () -> 67.5 + cardIndex_y[ci/5] - B50IMGLevelLabel.getLayoutBounds().getHeight() / 2.0,
+                    B50IMGLevelLabel.layoutBoundsProperty()
+                )
+            );
+            Text B50IMGIndexTextBG = new Text("# " + (index + 1));
+            B50IMGIndexTextBG.setFont(Exo2Index);
+            B50IMGIndexTextBG.setStyle("-fx-fill: #333333");
+            B50IMGIndexTextBG.setStroke(javafx.scene.paint.Color.web("#333333"));
+            B50IMGIndexTextBG.setStrokeWidth(3);
+            B50IMGIndexTextBG.setLayoutX(117.5 + cardIndex_x[x]);
+            B50IMGIndexTextBG.setLayoutY(cardIndex_y[y] + 19);
+            B50IMG.getChildren().add(B50IMGIndexTextBG);
+
+            Label B50IMGIndexLabel = new Label("# " + (index + 1));
+            B50IMGIndexLabel.setFont(Exo2Index);
+            if (index + 1 < 11) {
+                B50IMGIndexLabel.setStyle("-fx-text-fill: #f1cf55");
+            }
+            else {
+                B50IMGIndexLabel.setStyle("-fx-text-fill: #d8d8d8");
+            }
+
+            Label B50IMGTitleLabel = new Label(B50IMGSong.getTitle());
+            if (B50IMGSong.getTitle().contains("(Sacrosanct)")) {
+                B50IMGTitleLabel.setText("⊥⊬");
+                B50IMGTitleLabel.setFont(FallBack);
+            }
+            else if (B50IMGSong.getTitle().contains("(II)")) {
+                B50IMGTitleLabel.setText("II");
+                B50IMGTitleLabel.setFont(Exo2Title);
+            }
+            else if (B50IMGSong.getTitle().contains("〇、")) {
+                B50IMGTitleLabel.setFont(FallBack2);
+            }
+            else {
+                B50IMGTitleLabel.setFont(Exo2Title);
+            }
+            B50IMGTitleLabel.setPrefWidth(250);
+            B50IMGTitleLabel.setStyle("-fx-text-fill: #333333");
+
+            Label B50IMGPTTLabel = new Label(String.format("%.3f", B50IMGSong.getPotential()));
+            B50IMGPTTLabel.setFont(Exo2Info);
+            if (index + 1 < 11) {
+                B50IMGPTTLabel.setStyle("-fx-text-fill: #8e761f");
+            }
+            else {
+                B50IMGPTTLabel.setStyle("-fx-text-fill: #333333");
+            }
+
+            Label B50IMGScoreLabel = new Label("|   " + getPrettyScore(B50IMGSong.getScore()));
+            B50IMGScoreLabel.setFont(Exo2Info);
+            B50IMGScoreLabel.setStyle("-fx-text-fill: #333333");
+
+            // Label B50IMGGradeLabel = new Label(B50IMGSong.getGrade());
+            // B50IMGGradeLabel.setFont(Exo2Info);
+            // B50IMGGradeLabel.setStyle("-fx-text-fill: #333333");
+
+            Label B50IMGClearStatusLabel = new Label(B50IMGSong.getShortClearStatus());
+            if (B50IMGSong.getShortClearStatus().equals("P")) B50IMGClearStatusLabel.setStyle("-fx-text-fill: #1d83dc");
+            else if (B50IMGSong.getShortClearStatus().equals("F")) B50IMGClearStatusLabel.setStyle("-fx-text-fill: #ae2ed9");
+            else if (B50IMGSong.getShortClearStatus().equals("C")) B50IMGClearStatusLabel.setStyle("-fx-text-fill: #602671");
+            else if (B50IMGSong.getShortClearStatus().equals("L")) B50IMGClearStatusLabel.setStyle("-fx-text-fill: #b02828");
+            B50IMGClearStatusLabel.setFont(Exo2Level);
+            
+            B50IMGIndexLabel.setLayoutX(117.5 + cardIndex_x[x]);
+            B50IMGIndexLabel.setLayoutY(cardIndex_y[y] - 1);
+            
+            B50IMGTitleLabel.setLayoutX(145 + cardIndex_x[x]);
+            B50IMGTitleLabel.setLayoutY(32.5 + cardIndex_y[y]);
+            
+            B50IMGPTTLabel.setLayoutX(145 + cardIndex_x[x]);
+            B50IMGPTTLabel.setLayoutY(80 + cardIndex_y[y]);
+            
+            B50IMGScoreLabel.setLayoutX(235 + cardIndex_x[x]);
+            B50IMGScoreLabel.setLayoutY(80 + cardIndex_y[y]);
+            
+            // B50IMGGradeLabel.setLayoutX(cardIndex_x[x]);
+            // B50IMGGradeLabel.setLayoutY(cardIndex_y[y]);
+            B50IMGClearStatusLabel.setLayoutX(400 + cardIndex_x[x]);
+            B50IMGClearStatusLabel.setLayoutY(35 + cardIndex_y[ci/5]);
+            
+            B50IMG.getChildren().add(B50IMGIndexLabel);
+            B50IMG.getChildren().add(B50IMGLevelLabel);
+            B50IMG.getChildren().add(B50IMGTitleLabel);
+            B50IMG.getChildren().add(B50IMGPTTLabel);
+            B50IMG.getChildren().add(B50IMGScoreLabel);
+            // B50IMG.getChildren().add(B50IMGGradeLabel);
+            B50IMG.getChildren().add(B50IMGClearStatusLabel);
+        }
+        
+        ScrollPane B50IMGScroll = new ScrollPane(B50IMGGrid);
+        B50IMGScroll.getStyleClass().add("Panes");
+        Scene B50IMGScene = new Scene(B50IMGScroll, 3000, 2870);
+        
+        Label B50MadeWithAPCLabel = new Label("Made with APC " + version + " | Arcaea Potential Calculator " + version);
+        B50MadeWithAPCLabel.setFont(Exo2Info);
+        
+        B50MadeWithAPCLabel.layoutXProperty().bind(
+            Bindings.createDoubleBinding(
+                () -> 2955 - B50MadeWithAPCLabel.getLayoutBounds().getWidth(),
+                B50MadeWithAPCLabel.layoutBoundsProperty()
+            )
+        );
+        B50MadeWithAPCLabel.layoutYProperty().bind(
+            Bindings.createDoubleBinding(
+                () -> 2835 - B50MadeWithAPCLabel.getLayoutBounds().getHeight(),
+                B50MadeWithAPCLabel.layoutBoundsProperty()
+            )
+        );
+        B50MadeWithAPCLabel.setStyle("-fx-text-fill: #33333388");
+        B50IMG.getChildren().add(B50MadeWithAPCLabel);
+        
+        try {
+            if (settings.get("Theme", "Light").equals("Light")) {
+                String cssPath = getClass().getResource("/CSS/APCLight.css").toExternalForm();
+                B50IMGScene.getStylesheets().add(cssPath);
+                /*//System.out.println("성공");*/
+            }
+            else if (settings.get("Theme", "Light").equals("Dark")) {
+                String cssPath = getClass().getResource("/CSS/APCDark.css").toExternalForm();
+                B50IMGScene.getStylesheets().add(cssPath);
+                /*//System.out.println("성공");*/
+            }
+            else if (settings.get("Theme", "Light").equals("Custom")) {
+                String cssPath = getClass().getResource("/CSS/APCCustom.css").toExternalForm();
+                B50IMGScene.getStylesheets().add(cssPath);
+                /*//System.out.println("성공");*/
+            }
+            else {
+                String cssPath = getClass().getResource("/CSS/APCLight.css").toExternalForm();
+                settings.set("Theme", "Light");
+                B50IMGScene.getStylesheets().add(cssPath);
+                
+            }
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+            try {
+                if (settings.get("Theme", "Light").equals("Light")) {
+                    B50IMGScene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCLight.css").toURI().toURL().toExternalForm());
+                    /*//System.out.println("성공");*/
                 }
-                for (int i = 30; i < SDLCopy.size(); i++) {
-                    SDL50.add(SDLCopy.get(i));
+                else if (settings.get("Theme", "Light").equals("Dark")) {
+                    B50IMGScene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCDark.css").toURI().toURL().toExternalForm());
+                    /*//System.out.println("성공");*/
+                }
+                else if (settings.get("Theme", "Light").equals("Custom")) {
+                    B50IMGScene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCCustom.css").toURI().toURL().toExternalForm());
+                    /*//System.out.println("성공");*/
+                }
+                else {
+                    B50IMGScene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCCustom.css").toURI().toURL().toExternalForm());
+                    settings.set("Theme", "Light");
                 }
             }
-            else if (SDLCopy.size() <= 30) {
-                SDL30 = SDLCopy;
+            catch (Exception f) {
+                f.printStackTrace();
+                /*//System.out.println("실패");*/
             }
         }
         
-        ObservableList<ScoreData> SDL30Obs = FXCollections.observableArrayList(SDL30);
         
-        B30RIndexB.setReorderable(false);
-        B30RIndexB.setSortable(false);
-        B30RDiffColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getDifficulty()));
-        B30RDiffColB.setReorderable(false);
-        B30RDiffColB.setSortable(false);
-        B30RLevelColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getLevel()));
-        B30RLevelColB.setReorderable(false);
-        B30RLevelColB.setSortable(false);
-        B30RTitleColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getTitle()));
-        B30RTitleColB.setReorderable(false);
-        B30RTitleColB.setSortable(false);
-        B30RGradeColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getGrade()));
-        B30RGradeColB.setReorderable(false);
-        B30RGradeColB.setSortable(false);
-        B30RClearColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getShortClearStatus()));
-        B30RClearColB.setReorderable(false);
-        B30RClearColB.setSortable(false);
-        B30RScoreColB.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getScore()).asObject());
-        B30RScoreColB.setReorderable(false);
-        B30RScoreColB.setSortable(false);
-        B30RPotentialColB.setCellValueFactory(cellData -> new SimpleDoubleProperty(cellData.getValue().getPotential()).asObject());
-        B30RPotentialColB.setReorderable(false);
-        B30RPotentialColB.setSortable(false);
+        B50IMGScroll.applyCss();
+        B50IMGScroll.layout();
         
-        ObservableList<ScoreData> SDL50Obs = FXCollections.observableArrayList(SDL50);
+        // B50IMGStage.setScene(B50IMGScene);
+        // B50IMGStage.setResizable(false);
+        // B50IMGStage.initModality(Modality.APPLICATION_MODAL);
+        // B50IMGStage.showAndWait();
         
-        B50RIndexB.setReorderable(false);
-        B50RIndexB.setSortable(false);
-        B50RDiffColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getDifficulty()));
-        B50RDiffColB.setReorderable(false);
-        B50RDiffColB.setSortable(false);
-        B50RLevelColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getLevel()));
-        B50RLevelColB.setReorderable(false);
-        B50RLevelColB.setSortable(false);
-        B50RTitleColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getTitle()));
-        B50RTitleColB.setReorderable(false);
-        B50RTitleColB.setSortable(false);
-        B50RGradeColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getGrade()));
-        B50RGradeColB.setReorderable(false);
-        B50RGradeColB.setSortable(false);
-        B50RClearColB.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getShortClearStatus()));
-        B50RClearColB.setReorderable(false);
-        B50RClearColB.setSortable(false);
-        B50RScoreColB.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getScore()).asObject());
-        B50RScoreColB.setReorderable(false);
-        B50RScoreColB.setSortable(false);
-        B50RPotentialColB.setCellValueFactory(cellData -> new SimpleDoubleProperty(cellData.getValue().getPotential()).asObject());
-        B50RPotentialColB.setReorderable(false);
-        B50RPotentialColB.setSortable(false);
-        
-        
-        B30RTitleColB.setCellFactory(column -> new TableCell<ScoreData, String>() {
-            private final Tooltip tooltip = new Tooltip();
-            
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                    setTooltip(null);
-                } else {
-                    setText(item);
-                    tooltip.setText(item);
-                    setTooltip(tooltip);
-                }
-
-                TableRow<ScoreData> row = getTableRow();
-                ScoreData SI = (row != null) ? row.getItem() : null;
-                if (SI == null) {
-                    return;
-                }
-
-                if (settings.get("B50DiffColor", "Y").equals("Y")) {
-                    String SIDiff = SI.getDifficulty();
-                    if ("PST".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #49808e");
-                    } else if ("PRS".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #90a246");
-                    } else if ("FTR".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #b95da1");
-                    } else if ("ETR".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #a178e1");
-                    } else if ("BYD".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #af4351");
-                    } else if ("INS".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #5f5ec1");
-                    }
-                }
-            }
-        });
-        
-        B30RPotentialColB.setCellFactory(column -> new TableCell<ScoreData, Double>() {
-            @Override
-            protected void updateItem(Double item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                }
-                else {
-                    setText(String.format("%.3f", item));
-                }
-            }
-        });
-        
-        B30RScoreColB.setCellFactory(column -> new TableCell<ScoreData, Integer>() {
-            @Override
-            protected void updateItem(Integer item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                } else {
-                    String commaScore = String.format("%,d", item);
-                    String commaScoreB = commaScore.replace(",", "\'");
-                    
-                    String zeros = "00\'000\'000";
-                    
-                    setText(zeros.substring(0, 10 - commaScoreB.length()) + commaScoreB);
-                }
-            }
-        });
-        
-        B30RIndexB.setCellFactory(column -> new TableCell<ScoreData, String>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty) {
-                    setText(null);
-                } else {
-                    setText(String.valueOf(getIndex() + 1));
-                }
-
-                if (getIndex() < 10) {
-                    setStyle("-fx-text-fill: #aa9a33");
-                }
-                else {
-                    setStyle("");
-                }
-            }
-        });
-
-        B30RClearColB.setCellFactory(column -> new TableCell<ScoreData, String>() {
-            @Override 
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty) {
-                    setText(null);
-                }
-                else {
-                    setText(item);
-                }
-
-                TableRow<ScoreData> row = getTableRow();
-                ScoreData SI = (row != null) ? row.getItem() : null;
-                if (SI == null) {
-                    return;
-                }
-
-                if (settings.get("B50ClearColor", "Y").equals("Y")) {
-                    String SIClr = SI.getShortClearStatus();
-                    if ("P".equals(SIClr)) {
-                        setStyle("-fx-text-fill: #1d83dc");
-                    } else if ("F".equals(SIClr)) {
-                        setStyle("-fx-text-fill: #ae2ed9");
-                    } else if ("C".equals(SIClr)) {
-                        setStyle("");
-                    } else if ("L".equals(SIClr)) {
-                        setStyle("-fx-text-fill: #b02828");
-                    }
-                }
-            }
-        });
-        
-        B50RTitleColB.setCellFactory(column -> new TableCell<ScoreData, String>() {
-            private final Tooltip tooltip = new Tooltip();
-            
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                    setTooltip(null);
-                } else {
-                    setText(item);
-                    tooltip.setText(item);
-                    setTooltip(tooltip);
-                }
-
-                TableRow<ScoreData> row = getTableRow();
-                ScoreData SI = (row != null) ? row.getItem() : null;
-                if (SI == null) {
-                    return;
-                }
-
-                if (settings.get("B50DiffColor", "Y").equals("Y")) {
-                    String SIDiff = SI.getDifficulty();
-                    if ("PST".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #49808e");
-                    } else if ("PRS".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #90a246");
-                    } else if ("FTR".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #b95da1");
-                    } else if ("ETR".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #a178e1");
-                    } else if ("BYD".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #af4351");
-                    } else if ("INS".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #5f5ec1");
-                    }
-                }
-            }
-        });
-        
-        B50RPotentialColB.setCellFactory(column -> new TableCell<ScoreData, Double>() {
-            @Override
-            protected void updateItem(Double item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                }
-                else {
-                    setText(String.format("%.3f", item));
-                }
-            }
-        });
-        
-        B50RScoreColB.setCellFactory(column -> new TableCell<ScoreData, Integer>() {
-            @Override
-            protected void updateItem(Integer item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                } else {
-                    String commaScore = String.format("%,d", item);
-                    String commaScoreB = commaScore.replace(",", "\'");
-                    
-                    String zeros = "00\'000\'000";
-                    
-                    setText(zeros.substring(0, 10 - commaScoreB.length()) + commaScoreB);
-                }
-            }
-        });
-        
-        B50RIndexB.setCellFactory(column -> new TableCell<ScoreData, String>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty) {
-                    setText(null);
-                } else {
-                    setText(String.valueOf(getIndex() + 31));
-                }
-            }
-        });
-
-        B50RClearColB.setCellFactory(column -> new TableCell<ScoreData, String>() {
-            @Override 
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty) {
-                    setText(null);
-                }
-                else {
-                    setText(item);
-                }
-
-                TableRow<ScoreData> row = getTableRow();
-                ScoreData SI = (row != null) ? row.getItem() : null;
-                if (SI == null) {
-                    return;
-                }
-
-                if (settings.get("B50ClearColor", "Y").equals("Y")) {
-                    String SIClr = SI.getShortClearStatus();
-                    if ("P".equals(SIClr)) {
-                        setStyle("-fx-text-fill: #1d83dc");
-                    } else if ("F".equals(SIClr)) {
-                        setStyle("-fx-text-fill: #ae2ed9");
-                    } else if ("C".equals(SIClr)) {
-                        setStyle("");
-                    } else if ("L".equals(SIClr)) {
-                        setStyle("-fx-text-fill: #b02828");
-                    }
-                }
-            }
-        });
-        
-        int B50RIWidth = 25;
-        B30RIndexB.setMinWidth(B50RIWidth);
-        B30RIndexB.setMaxWidth(B50RIWidth);
-        B50RIndexB.setMinWidth(B50RIWidth);
-        B50RIndexB.setMaxWidth(B50RIWidth);
-        
-        int B50RDWidth = 35;
-        B30RDiffColB.setMinWidth(B50RDWidth);
-        B30RDiffColB.setMaxWidth(B50RDWidth);
-        B50RDiffColB.setMinWidth(B50RDWidth);
-        B50RDiffColB.setMaxWidth(B50RDWidth);
-        
-        int B50RLWidth = 35;
-        B30RLevelColB.setMinWidth(B50RLWidth);
-        B30RLevelColB.setMaxWidth(B50RLWidth);
-        B50RLevelColB.setMinWidth(B50RLWidth);
-        B50RLevelColB.setMaxWidth(B50RLWidth);
-        
-        int B50RTWidth = 180;
-        B30RTitleColB.setMinWidth(B50RTWidth);
-        B30RTitleColB.setMaxWidth(B50RTWidth);
-        B50RTitleColB.setMinWidth(B50RTWidth);
-        B50RTitleColB.setMaxWidth(B50RTWidth);
-        
-        int B50RGWidth = 35;
-        B30RGradeColB.setMinWidth(B50RGWidth);
-        B30RGradeColB.setMaxWidth(B50RGWidth);
-        B50RGradeColB.setMinWidth(B50RGWidth);
-        B50RGradeColB.setMaxWidth(B50RGWidth);
-        
-        int B50RCWidth = 35;
-        B30RClearColB.setMinWidth(B50RCWidth);
-        B30RClearColB.setMaxWidth(B50RCWidth);
-        B50RClearColB.setMinWidth(B50RCWidth);
-        B50RClearColB.setMaxWidth(B50RCWidth);
-        
-        int B50RSWidth = 85;
-        B30RScoreColB.setMinWidth(B50RSWidth);
-        B30RScoreColB.setMaxWidth(B50RSWidth);
-        B50RScoreColB.setMinWidth(B50RSWidth);
-        B50RScoreColB.setMaxWidth(B50RSWidth);
-        
-        int B50RPWidth = 50;
-        B30RPotentialColB.setMinWidth(B50RPWidth);
-        B30RPotentialColB.setMaxWidth(B50RPWidth);
-        B50RPotentialColB.setMinWidth(B50RPWidth);
-        B50RPotentialColB.setMaxWidth(B50RPWidth);
-        
-        B30MainTableB.setItems(SDL30Obs);
-        B50MainTableB.setItems(SDL50Obs);
-        
-        Rectangle clip30 = new Rectangle();
-        clip30.widthProperty().bind(B30MainTableB.widthProperty());
-        clip30.heightProperty().bind(B30MainTableB.heightProperty());
-        clip30.setArcWidth(40);
-        clip30.setArcHeight(40);
-        B30MainTableB.setClip(clip30);
-        
-        Rectangle clip50 = new Rectangle();
-        clip50.widthProperty().bind(B50MainTableB.widthProperty());
-        clip50.heightProperty().bind(B50MainTableB.heightProperty());
-        clip50.setArcWidth(40);
-        clip50.setArcHeight(40);
-        B50MainTableB.setClip(clip50);
-        
-        B30MainTableB.getColumns().clear();
-        B30MainTableB.getColumns().add(B30RIndexB);
-        B30MainTableB.getColumns().add(B30RDiffColB);
-        B30MainTableB.getColumns().add(B30RLevelColB);
-        B30MainTableB.getColumns().add(B30RTitleColB);
-        B30MainTableB.getColumns().add(B30RGradeColB);
-        B30MainTableB.getColumns().add(B30RClearColB);
-        B30MainTableB.getColumns().add(B30RScoreColB);
-        B30MainTableB.getColumns().add(B30RPotentialColB);
-        
-        B50MainTableB.getColumns().clear();
-        B50MainTableB.getColumns().add(B50RIndexB);
-        B50MainTableB.getColumns().add(B50RDiffColB);
-        B50MainTableB.getColumns().add(B50RLevelColB);
-        B50MainTableB.getColumns().add(B50RTitleColB);
-        B50MainTableB.getColumns().add(B50RGradeColB);
-        B50MainTableB.getColumns().add(B50RClearColB);
-        B50MainTableB.getColumns().add(B50RScoreColB);
-        B50MainTableB.getColumns().add(B50RPotentialColB);
-        
-        B30MainTableB.setMinHeight(812);
-        B30MainTableB.setMinHeight(812);
-        B30MainTableB.setMaxWidth(490);
-        B30MainTableB.setMaxWidth(490);
-        
-        GridPane B50SubPaneB = new GridPane();
-        B50SubPaneB.setHgap(10);
-        B50SubPaneB.setVgap(5);
-        B50SubPaneB.add(B10AVGTitle, 0, 0);
-        B50SubPaneB.add(B10AVGSplitter, 1, 0);
-        B50SubPaneB.add(B10AVGTextB, 2, 0);
-        B50SubPaneB.add(B30AVGTitle, 0, 1);
-        B50SubPaneB.add(B30AVGSplitter, 1, 1);
-        B50SubPaneB.add(B30AVGTextB, 2, 1);
-        B50SubPaneB.add(B50AVGTitle, 0, 2);
-        B50SubPaneB.add(B50AVGSplitter, 1, 2);
-        B50SubPaneB.add(B50AVGTextB, 2, 2);
-        
-        GridPane FullB50SubGrid1 = new GridPane();
-        FullB50SubGrid1.setFocusTraversable(false);
-        FullB50SubGrid1.setHgap(10);
-        FullB50SubGrid1.setVgap(10);
-        
-        GridPane FullB50SubGrid2 = new GridPane();
-        FullB50SubGrid2.setFocusTraversable(false);
-        FullB50SubGrid2.setHgap(10);
-        FullB50SubGrid2.setVgap(10);
-        
-        GridPane FullB50SubGrid3 = new GridPane();
-        FullB50SubGrid3.setFocusTraversable(false);
-        FullB50SubGrid3.setHgap(10);
-        FullB50SubGrid3.setVgap(10);
-        
-        GridPane FullB50SubGrid4 = new GridPane();
-        FullB50SubGrid4.setFocusTraversable(false);
-        FullB50SubGrid4.setHgap(13);
-        FullB50SubGrid4.setVgap(5);
-        
-        B50MainTableB.setMinHeight(552);
-        B50MainTableB.setMinHeight(552);
-        B50MainTableB.setMaxWidth(490);
-        B50MainTableB.setMaxWidth(490);
-        
-        FullB50SubGrid1.add(B30MainTableB, 0, 0);
-        FullB50SubGrid2.add(B50MainTableB, 0, 0);
-        FullB50SubGrid2.add(FullB50SubGrid3, 0, 1);
-        
-        FullB50SubGrid4.add(UsernameTitle, 0, 0);
-        FullB50SubGrid4.add(BIGSPLITTER1, 1, 0);
-        FullB50SubGrid4.add(UsernameTextB, 2, 0);
-        FullB50SubGrid4.add(PotentialTitle, 0, 1);
-        FullB50SubGrid4.add(BIGSPLITTER2, 1, 1);
-        FullB50SubGrid4.add(PTTTextB, 2, 1);
-        
-        FullB50SubGrid3.add(FullB50SubGrid4, 3, 3);
-        FullB50SubGrid3.add(B50SubPaneB, 3, 4);
-        
-        FullB50Grid.add(FullB50SubGrid1, 5, 5);
-        FullB50Grid.add(FullB50SubGrid2, 6, 5);
-        
-        FullB50Stage.setScene(FullB50Scene);
-        FullB50Stage.setResizable(false);
-        FullB50Stage.initModality(Modality.APPLICATION_MODAL);
-        FullB50Stage.showAndWait();
-    }
-    
-    /* -------------------------------------------------------------------------------------------------------------- */
-    /*                                                     WLabel                                                     */
-    /* -------------------------------------------------------------------------------------------------------------- */
-    
-    private Label WLabel(String text) {
-        Label label = new Label(text);
-        label.setWrapText(true);
-        label.setMaxWidth(Double.MAX_VALUE);
-        return label;
+        image = B50IMGScroll.snapshot(new SnapshotParameters(), null);
+        B50ImageView = new ImageView(image);
     }
     
     /* --------------------------------------------------------------------------------------------------------------- */
@@ -1419,11 +2149,11 @@ public class APC extends Application {
         Username = settings.get("Username", "Username");
         
         try {
-            Image icon = new Image(getClass().getResourceAsStream("/APC_black.jpg"));
+            Image icon = new Image(getClass().getResourceAsStream("/Icons/APC_black.jpg"));
             APCMain.getIcons().add(icon);
         }
         catch (Exception e) {
-            APCMain.getIcons().add(new Image("src/main/resources/APC_black.jpg"));
+            APCMain.getIcons().add(new Image("src/main/resources/Icons/APC_black.jpg"));
         }
 
         bpError.getStyleClass().add("ErrorText");
@@ -1452,33 +2182,38 @@ public class APC extends Application {
         
         StackPane.setAlignment(BackButton, Pos.TOP_LEFT);
         StackPane.setMargin(BackButton, new Insets(15, 0, 0, 15));
+
+        versionLabel = new Label(info);
+        versionLabel.setFocusTraversable(true);
+        StackPane.setAlignment(versionLabel, Pos.BOTTOM_RIGHT);
+        StackPane.setMargin(versionLabel, new Insets(15, 15, 15, 15));
         
         BackButton.setOnAction(back -> {
             go_back();
         });
         
         CA.add(mainMenu());
-        RL.addAll(contentArea, BackButton);
+        RL.addAll(contentArea, BackButton, versionLabel);
         
         Scene primaryScene = new Scene(rootLayout, 640, 360);
         try {
             if (settings.get("Theme", "Light").equals("Light")) {
-                String cssPath = getClass().getResource("/css/APCLight.css").toExternalForm();
+                String cssPath = getClass().getResource("/CSS/APCLight.css").toExternalForm();
                 primaryScene.getStylesheets().add(cssPath);
                 /*//System.out.println("성공");*/
             }
             else if (settings.get("Theme", "Light").equals("Dark")) {
-                String cssPath = getClass().getResource("/css/APCDark.css").toExternalForm();
+                String cssPath = getClass().getResource("/CSS/APCDark.css").toExternalForm();
                 primaryScene.getStylesheets().add(cssPath);
                 /*//System.out.println("성공");*/
             }
             else if (settings.get("Theme", "Light").equals("Custom")) {
-                String cssPath = getClass().getResource("/css/APCCustom.css").toExternalForm();
+                String cssPath = getClass().getResource("/CSS/APCCustom.css").toExternalForm();
                 primaryScene.getStylesheets().add(cssPath);
                 /*//System.out.println("성공");*/
             }
             else {
-                String cssPath = getClass().getResource("/css/APCLight.css").toExternalForm();
+                String cssPath = getClass().getResource("/CSS/APCLight.css").toExternalForm();
                 settings.set("Theme", "Light");
                 primaryScene.getStylesheets().add(cssPath);
                 
@@ -1488,19 +2223,19 @@ public class APC extends Application {
             e.printStackTrace();
             try {
                 if (settings.get("Theme", "Light").equals("Light")) {
-                    primaryScene.getStylesheets().add(new java.io.File("src/main/resources/css/APCLight.css").toURI().toURL().toExternalForm());
+                    primaryScene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCLight.css").toURI().toURL().toExternalForm());
                     /*//System.out.println("성공");*/
                 }
                 else if (settings.get("Theme", "Light").equals("Dark")) {
-                    primaryScene.getStylesheets().add(new java.io.File("src/main/resources/css/APCDark.css").toURI().toURL().toExternalForm());
+                    primaryScene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCDark.css").toURI().toURL().toExternalForm());
                     /*//System.out.println("성공");*/
                 }
                 else if (settings.get("Theme", "Light").equals("Custom")) {
-                    primaryScene.getStylesheets().add(new java.io.File("src/main/resources/css/APCCustom.css").toURI().toURL().toExternalForm());
+                    primaryScene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCCustom.css").toURI().toURL().toExternalForm());
                     /*//System.out.println("성공");*/
                 }
                 else {
-                    primaryScene.getStylesheets().add(new java.io.File("src/main/resources/css/APCCustom.css").toURI().toURL().toExternalForm());
+                    primaryScene.getStylesheets().add(new java.io.File("src/main/resources/CSS/APCCustom.css").toURI().toURL().toExternalForm());
                     settings.set("Theme", "Light");
                 }
             }
@@ -1606,22 +2341,28 @@ public class APC extends Application {
             primaryScene.getAccelerators().put(
                 new KeyCodeCombination(KeyCode.DIGIT3, KeyCombination.SHORTCUT_DOWN),
                 () -> {
-                    CA.clear();
-                    CA.add(B50());
+                    if (!Locked) {
+                        CA.clear();
+                        CA.add(B50());
+                    }
                 }
             );
             primaryScene.getAccelerators().put(
                 new KeyCodeCombination(KeyCode.DIGIT1, KeyCombination.ALT_DOWN, KeyCombination.SHORTCUT_DOWN),
                 () -> {
-                    CA.clear();
-                    CA.add(B50Manage());
+                    if (!Locked) {
+                        CA.clear();
+                        CA.add(B50Manage());
+                    }
                 }
             );
             primaryScene.getAccelerators().put(
                 new KeyCodeCombination(KeyCode.DIGIT2, KeyCombination.ALT_DOWN, KeyCombination.SHORTCUT_DOWN),
                 () -> {
-                    CA.clear();
-                    CA.add(B50Input());
+                    if (!Locked) {
+                        CA.clear();
+                        CA.add(B50Input());
+                    }
                 }
             );
             primaryScene.getAccelerators().put(
@@ -1699,11 +2440,33 @@ public class APC extends Application {
     Button SettingsBtn = new Button("설정");
     Button InfoBtn = new Button("앱 정보");
 
+    public void GridPaneImageAdder(GridPane GP, String path, double width, double height, int x, int y, boolean glow) {
+        InputStream is = getClass().getResourceAsStream(path);
+        if (is == null) {
+            System.out.println("File not found: " + path);
+            return;
+        }
+        Image image = new Image(is, width, height, true, true);
+        
+        if (glow) {
+            ImageView Glow = new ImageView(image);
+            GaussianBlur GB = new GaussianBlur(32);
+            Glow.setEffect(GB);
+            Glow.setOpacity(0.7);
+            GP.add(Glow, x, y);
+        }
+        ImageView imageView = new ImageView(image);
+
+        GP.add(imageView, x, y);
+    }
+
     public GridPane mainMenu() {
         PageIndex = 0;
 
         BackButton.setOpacity(BBInactiveOpacity);
         BackButton.setDisable(true);
+
+        versionLabel.setOpacity(100);
 
         GridPane menu = new GridPane();
         menu.getStyleClass().add("Panes");
@@ -1713,9 +2476,6 @@ public class APC extends Application {
         menu1.setHgap(10);
         menu1.setVgap(10);
 
-        Label versionLabel = new Label(info);
-        versionLabel.setFocusTraversable(true);
-        /*versionLabel.setAlignment(Pos.CENTER_RIGHT);*/
         ManualBtn.getStyleClass().add("Buttons");
         AutoBtn.getStyleClass().add("Buttons");
         B50Btn.getStyleClass().add("Buttons");
@@ -1727,6 +2487,29 @@ public class APC extends Application {
         B50Btn.setPrefWidth(160);
         SettingsBtn.setPrefWidth(75);
         InfoBtn.setPrefWidth(75);
+
+        GridPane MenuTitle = new GridPane();
+        MenuTitle.setMouseTransparent(true);
+        MenuTitle.setHgap(10);
+        MenuTitle.setVgap(10);
+        
+        int columnIndex = 0;
+
+        if (settings.get("MainLogoShow", "Y").equals("Y")) {
+            settings.set("MainLogoShow", "Y");
+            columnIndex = 1;
+            
+            if (settings.get("Theme", "Light").equals("Light")) {
+                GridPaneImageAdder(MenuTitle, "/Icons/APC_Letter_black.png", 75, 70, 0, 0, true);
+            }
+            else if (settings.get("Theme", "Light").equals("Dark")) {
+                GridPaneImageAdder(MenuTitle, "/Icons/APC_Letter_white.png", 75, 70, 0, 0, true);
+            }
+        }
+        else if (settings.get("MainLogoShow", "Y").equals("N")) {
+            settings.set("MainLogoShow", "N");
+            columnIndex = 0;
+        }
 
         Text APC_A = new Text("A");
         Text APC_rcaea = new Text(String.format("rcaea"));
@@ -1743,7 +2526,7 @@ public class APC extends Application {
         APC_otential.getStyleClass().add("APCTitle2");
         APC_alculator.getStyleClass().add("APCTitle2");
         TextFlow TitleLabel = new TextFlow(APC_A, APC_rcaea, ENTER1, APC_P, APC_otential, ENTER2, APC_C, APC_alculator);
-        menu1.add(TitleLabel, 5, 5);
+        MenuTitle.add(TitleLabel, columnIndex, 0);
         menu1.add(ManualBtn, 5, 6);
         menu1.add(AutoBtn, 5, 7);
         menu1.add(B50Btn, 5, 8);
@@ -1752,6 +2535,7 @@ public class APC extends Application {
         twoButtons.setHgap(10);
         twoButtons.add(SettingsBtn, 0, 0);
         twoButtons.add(InfoBtn, 1, 0);
+        menu1.add(MenuTitle, 5, 5);
         menu1.add(twoButtons, 5, 9);
 
         ManualBtn.setOnAction(Mnclick -> {
@@ -1785,7 +2569,6 @@ public class APC extends Application {
         menu_info.setHgap(MIHgap);
         menu_info.setVgap(25);
         menu_info.add(blankLabel, 0, 0);
-        menu_info.add(versionLabel, 1, 1);
 
         menu.add(menu1, 0, 0);
         menu.add(menu_info, 0, 1);
@@ -1828,6 +2611,8 @@ public class APC extends Application {
         
         BackButton.setOpacity(BBActiveOpacity);
         BackButton.setDisable(false);
+
+        versionLabel.setOpacity(0);
         
         if (settings.get("clearCheckBoxDefault", "Checked").equals("Checked")) {
             settings.set("clearCheckBoxDefault", "Checked");
@@ -1867,10 +2652,13 @@ public class APC extends Application {
         mnip.add(bpField, 5, 6);
         bpField.textProperty().addListener(bpListener);
         TextFormatter<String> lengthFormatterBF = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 4) {
-                return change;
+            if (change.getControlNewText().length() > 4) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[0-9 .]*")) {
+                return null;
+            }
+            return change;
         });
         bpField.setTextFormatter(lengthFormatterBF);
         
@@ -1881,10 +2669,13 @@ public class APC extends Application {
         mnip.add(scoreField, 5, 9);
         scoreField.textProperty().addListener(ManualScoreListener);
         TextFormatter<String> lengthFormatterSF = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 8) {
-                return change;
+            if (change.getControlNewText().length() > 8) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[0-9]*")) {
+                return null;
+            }
+            return change;
         });
         scoreField.setTextFormatter(lengthFormatterSF);
         
@@ -1895,10 +2686,13 @@ public class APC extends Application {
         mnip.add(noteCountField, 5, 12);
         noteCountField.textProperty().addListener(noteCountListener);
         TextFormatter<String> lengthFormatterNCF = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 4) {
-                return change;
+            if (change.getControlNewText().length() > 4) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[0-9]*")) {
+                return null;
+            }
+            return change;
         });
         noteCountField.setTextFormatter(lengthFormatterNCF);
         
@@ -1968,6 +2762,8 @@ public class APC extends Application {
 
         BackButton.setOpacity(BBActiveOpacity);
         BackButton.setDisable(false);
+
+        versionLabel.setOpacity(0);
 
         song = null;
 
@@ -2175,10 +2971,13 @@ public class APC extends Application {
 
         searchField.setPromptText("여기에 검색어 입력");
         TextFormatter<String> lengthFormatterSearchF = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 150) {
-                return change;
+            if (change.getControlNewText().length() > 150) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[\\x20-\\x7E 已至。 ⊥⊬ 〇、Αα Ββ Γγ Δδ Λλ Μμ Ξξ Οο Σσς Ττ Υυ Ωω]*")) {
+                return null;
+            }
+            return change;
         });
         searchField.setTextFormatter(lengthFormatterSearchF);
         searchField.textProperty().addListener((obs, old, val) -> {
@@ -2189,10 +2988,13 @@ public class APC extends Application {
         scoreFieldPane.setHgap(10);
         scoreField.setPromptText("여기에 점수 입력");
         TextFormatter<String> lengthFormatterSF = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 8) {
-                return change;
+            if (change.getControlNewText().length() > 8) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[0-9]*")) {
+                return null;
+            }
+            return change;
         });
         scoreField.setTextFormatter(lengthFormatterSF);
         scoreField.textProperty().addListener(AutoScoreListener);
@@ -2253,6 +3055,27 @@ public class APC extends Application {
     private String B50AVG;
 
     public double PTT;
+
+    public void B50CardAdder(Pane pane, String path, double x, double y) {
+        InputStream is = getClass().getResourceAsStream(path);
+        if (is == null) {
+            System.out.println("File not found: " + path);
+            return;
+        }
+        Image image = new Image(is, 390, 111.15, true, true);
+        ImageView Glow = new ImageView(image);
+        GaussianBlur GB = new GaussianBlur(32);
+        Glow.setEffect(GB);
+        Glow.setOpacity(0.7);
+        ImageView imageView = new ImageView(image);
+        Glow.setLayoutX(x);
+        Glow.setLayoutY(y);
+        imageView.setLayoutX(x);
+        imageView.setLayoutY(y);
+
+        pane.getChildren().add(Glow);
+        pane.getChildren().add(imageView);
+    }
     
     List<ScoreData> SDLCopy = new ArrayList<>();
     
@@ -2336,7 +3159,7 @@ public class APC extends Application {
                 }
             }
         }
-
+        
         PTT = BigDecimal.valueOf((B10PTTsum + B50PTTsum) / 60).setScale(3, RoundingMode.DOWN).doubleValue();
         if (PTT >= 12.000 && PTT < 12.500) {
             UserPTT = String.format("★ | %.3f", PTT);
@@ -2349,197 +3172,55 @@ public class APC extends Application {
         else if (PTT >= 13.000 && PTT < 13.500) {
             UserPTT = String.format("★★★ | %.3f", PTT);
             UserPTTB = String.format("[ ★★★ ] %.3f", PTT);
+
         }
         else if (PTT >= 13.500 && PTT < 13.999) {
             UserPTT = String.format("★★★★ | %.3f", PTT);
             UserPTTB = String.format("[ ★★★★ ] %.3f", PTT);
+
         }
         else if (PTT >= 14.000 && PTT < 14.500) {
             UserPTT = String.format("★★★★★ | %.3f", PTT);
             UserPTTB = String.format("[ ★★★★★ ] %.3f", PTT);
+
         }
         else {
             UserPTT = String.format("%.3f", PTT);
             UserPTTB = String.format("%.3f", PTT);
         }
-
+        
         B10AVG = String.format("%.3f", B10PTTsum / 10);
         B30AVG = String.format("%.3f", B30PTTsum / 30);
         B50AVG = String.format("%.3f", B50PTTsum / 50);
+        B10AVGI = String.format("%.3f", B10PTTsum / 10);
+        B30AVGI = String.format("%.3f", B30PTTsum / 30);
+        B50AVGI = String.format("%.3f", B50PTTsum / 50);
 
-        ObservableList<ScoreData> SDL50Obs = FXCollections.observableArrayList(SDL50);
-
-        B50RIndex.setReorderable(false);
-        B50RIndex.setSortable(false);
-        B50RDiffCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getDifficulty()));
-        B50RDiffCol.setReorderable(false);
-        B50RDiffCol.setSortable(false);
-        B50RLevelCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getLevel()));
-        B50RLevelCol.setReorderable(false);
-        B50RLevelCol.setSortable(false);
-        B50RTitleCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getTitle()));
-        B50RTitleCol.setReorderable(false);
-        B50RTitleCol.setSortable(false);
-        B50RGradeCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getGrade()));
-        B50RGradeCol.setReorderable(false);
-        B50RGradeCol.setSortable(false);
-        B50RScoreCol.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getScore()).asObject());
-        B50RScoreCol.setReorderable(false);
-        B50RScoreCol.setSortable(false);
-        B50RPotentialCol.setCellValueFactory(cellData -> new SimpleDoubleProperty(cellData.getValue().getPotential()).asObject());
-        B50RPotentialCol.setReorderable(false);
-        B50RPotentialCol.setSortable(false);
-
-        B50RTitleCol.setCellFactory(column -> new TableCell<ScoreData, String>() {
-            private final Tooltip tooltip = new Tooltip();
-
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                    setTooltip(null);
-                } else {
-                    setText(item);
-                    tooltip.setText(item);
-                    setTooltip(tooltip);
-                }
-
-                TableRow<ScoreData> row = getTableRow();
-                ScoreData SI = (row != null) ? row.getItem() : null;
-                if (SI == null) {
-                    return;
-                }
-
-                if (settings.get("B50DiffColor", "Y").equals("Y")) {
-                    String SIDiff = SI.getDifficulty();
-                    if ("PST".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #49808e");
-                    } else if ("PRS".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #90a246");
-                    } else if ("FTR".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #b95da1");
-                    } else if ("ETR".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #a178e1");
-                    } else if ("BYD".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #af4351");
-                    } else if ("INS".equals(SIDiff)) {
-                        setStyle("-fx-text-fill: #5f5ec1");
-                    }
-                }
-            }
-        });
-
-        B50RPotentialCol.setCellFactory(column -> new TableCell<ScoreData, Double>() {
-            @Override
-            protected void updateItem(Double item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                }
-                else {
-                    setText(String.format("%.3f", item));
-                }
-            }
-        });
+        if (settings.get("B50ShowPTT", "Show").equals("DontShow")) {
+            settings.set("B50ShowPTT", "DontShow");
+            UserPTT = "--";
+            UserPTTB = "--";
+            B10AVG = "--";
+            B30AVG = "--";
+            B50AVG = "--";
+            B10AVGI = "--";
+            B30AVGI = "--";
+            B50AVGI = "--";
+        }
         
-        B50RScoreCol.setCellFactory(column -> new TableCell<ScoreData, Integer>() {
-            @Override
-            protected void updateItem(Integer item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                } else {
-                    String commaScore = String.format("%,d", item);
-                    String commaScoreB = commaScore.replace(",", "\'");
-
-                    String zeros = "00\'000\'000";
-
-                    setText(zeros.substring(0, 10 - commaScoreB.length()) + commaScoreB);
-                }
-            }
-        });
-
-        B50RIndex.setCellFactory(column -> new TableCell<ScoreData, String>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty) {
-                    setText(null);
-                } else {
-                    setText(String.valueOf(getIndex() + 1));
-                }
-
-                if (getIndex() < 10) {
-                    setStyle("-fx-text-fill: #aa9a33");
-                }
-                else {
-                    setStyle("");
-                }
-            }
-        });
-
-        int B50RIWidth = 25;
-        B50RIndex.setMinWidth(B50RIWidth);
-        B50RIndex.setMaxWidth(B50RIWidth);
-
-        int B50RDWidth = 35;
-        B50RDiffCol.setMinWidth(B50RDWidth);
-        B50RDiffCol.setMaxWidth(B50RDWidth);
-
-        int B50RLWidth = 35;
-        B50RLevelCol.setMinWidth(B50RLWidth);
-        B50RLevelCol.setMaxWidth(B50RLWidth);
-
-        int B50RTWidth = 119;
-        B50RTitleCol.setMinWidth(B50RTWidth);
-        B50RTitleCol.setMaxWidth(B50RTWidth);
-
-        int B50RGWidth = 35;
-        B50RGradeCol.setMinWidth(B50RGWidth);
-        B50RGradeCol.setMaxWidth(B50RGWidth);
-
-        int B50RSWidth = 85;
-        B50RScoreCol.setMinWidth(B50RSWidth);
-        B50RScoreCol.setMaxWidth(B50RSWidth);
-
-        int B50RPWidth = 50;
-        B50RPotentialCol.setMinWidth(B50RPWidth);
-        B50RPotentialCol.setMaxWidth(B50RPWidth);
-
-        B50MainTable.setItems(SDL50Obs);
-
-        Rectangle clip = new Rectangle();
-        clip.widthProperty().bind(B50MainTable.widthProperty());
-        clip.heightProperty().bind(B50MainTable.heightProperty());
-        clip.setArcWidth(40);
-        clip.setArcHeight(40);
-        B50MainTable.setClip(clip);
-
-        B50MainTable.getColumns().clear();
-        B50MainTable.getColumns().add(B50RIndex);
-        B50MainTable.getColumns().add(B50RDiffCol);
-        B50MainTable.getColumns().add(B50RLevelCol);
-        B50MainTable.getColumns().add(B50RTitleCol);
-        B50MainTable.getColumns().add(B50RGradeCol);
-        B50MainTable.getColumns().add(B50RScoreCol);
-        B50MainTable.getColumns().add(B50RPotentialCol);
-
-        B50MainTable.setMinHeight(30);
-        B50MainTable.setMinHeight(30);
-        B50MainTable.setMaxWidth(400);
-        B50MainTable.setMaxWidth(400);
-
+        
         BackButton.setOpacity(BBActiveOpacity);
         BackButton.setDisable(false);
-
+        
+        versionLabel.setOpacity(0);
+        
         GridPane B50Main = new GridPane();
         B50Main.setHgap(10);
         B50Main.setVgap(10);
-
+        
         int B50BtnWidth = 150;
         int B50InputBtnWidth = 70;
-
+        
         GridPane B50InputButtonPane = new GridPane();
         B50InputButtonPane.setHgap(10);
         B50InputButtonPane.setFocusTraversable(false);
@@ -2602,14 +3283,331 @@ public class APC extends Application {
         B50SubPane.add(new Label("|"), 1, 2);
         B50SubPane.add(B50AVGText, 2, 2);
         B50MainControlPane.add(B50SubPane, 1, 3);
-        
+
+        if (settings.get("B50Show", "Image").equals("Image")) {
+            ScrollPane B50SC = new ScrollPane();
+            B50SC.getStyleClass().add("Panes");
+            B50SC.setMinHeight(275);
+            B50SC.setMaxHeight(275);
+            B50SC.setMinWidth(400);
+            B50SC.setMaxWidth(400);
+            
+            B50Main.add(B50SC, 5, 5);
+
+            Pane B50IMG = new Pane();
+
+            int size;
+            if (SDLCopy.size() < 59) {
+                if (SDLCopy == null) size = 0;
+                else size = SDLCopy.size();
+                for (int i = 0; i < 50 - size; i++) {
+                    SDLCopy.add(new ScoreData(Songs.APC_NO_TITLE, -1, "--", "--", "--", "--", 0, "Track Lost", 0));
+                }
+            }
+
+            for (int index = 0; index < 50; index++) {
+                int x = 0;
+                double y = (130 * index) * 0.975;
+                ScoreData B50IMGSong;
+                B50IMGSong = SDLCopy.get(index);
+                if (B50IMGSong.getDifficulty().equals("INS")) {
+                    B50CardAdder(B50IMG, "/B50Assets/Cards/INSCard.png", x, y);
+                }
+                else if (B50IMGSong.getDifficulty().equals("BYD")) {
+                    B50CardAdder(B50IMG, "/B50Assets/Cards/BYDCard.png", x, y);
+                }
+                else if (B50IMGSong.getDifficulty().equals("ETR")) {
+                    B50CardAdder(B50IMG, "/B50Assets/Cards/ETRCard.png", x, y);
+                }
+                else if (B50IMGSong.getDifficulty().equals("FTR")) {
+                    B50CardAdder(B50IMG, "/B50Assets/Cards/FTRCard.png", x, y);
+                }
+                else if (B50IMGSong.getDifficulty().equals("PRS")) {
+                    B50CardAdder(B50IMG, "/B50Assets/Cards/PRSCard.png", x, y);
+                }
+                else if (B50IMGSong.getDifficulty().equals("PST")) {
+                    B50CardAdder(B50IMG, "/B50Assets/Cards/PSTCard.png", x, y);
+                }
+                else {
+                    B50CardAdder(B50IMG, "/B50Assets/Cards/NoDataCard.png", x, y);
+                }
+                Label B50IMGLevelLabel = new Label(B50IMGSong.getLevel());
+                B50IMGLevelLabel.setFont(Exo2LevelB50);
+                B50IMGLevelLabel.setStyle("-fx-text-fill: #d8d8d8");
+                B50IMGLevelLabel.layoutXProperty().bind(
+                    Bindings.createDoubleBinding(
+                        () -> 58.3 * 0.975 - B50IMGLevelLabel.getLayoutBounds().getWidth() / 2.0,
+                        B50IMGLevelLabel.layoutBoundsProperty()
+                    )
+                );
+                B50IMGLevelLabel.layoutYProperty().bind(
+                    Bindings.createDoubleBinding(
+                        () -> 56.25 * 0.975 + y - B50IMGLevelLabel.getLayoutBounds().getHeight() / 2.0,
+                        B50IMGLevelLabel.layoutBoundsProperty()
+                    )
+                );
+                Text B50IMGIndexTextBG = new Text("# " + (index + 1));
+                B50IMGIndexTextBG.setFont(Exo2IndexB50);
+                B50IMGIndexTextBG.setStyle("-fx-fill: #333333");
+                B50IMGIndexTextBG.setStroke(javafx.scene.paint.Color.web("#333333"));
+                B50IMGIndexTextBG.setStrokeWidth(3 * 0.975);
+                B50IMGIndexTextBG.setLayoutX(97.9 * 0.975 + x);
+                B50IMGIndexTextBG.setLayoutY(y + 15.8 * 0.975);
+                B50IMG.getChildren().add(B50IMGIndexTextBG);
+
+                Label B50IMGIndexLabel = new Label("# " + (index + 1));
+                B50IMGIndexLabel.setFont(Exo2IndexB50);
+                if (index + 1 < 11) {
+                    B50IMGIndexLabel.setStyle("-fx-text-fill: #f1cf55");
+                }
+                else {
+                    B50IMGIndexLabel.setStyle("-fx-text-fill: #d8d8d8");
+                }
+
+                Label B50IMGTitleLabel = new Label(B50IMGSong.getTitle());
+                if (B50IMGSong.getTitle().contains("(Sacrosanct)")) {
+                    B50IMGTitleLabel.setText("⊥⊬");
+                    B50IMGTitleLabel.setFont(FallBackB50);
+                }
+                else if (B50IMGSong.getTitle().contains("(II)")) {
+                    B50IMGTitleLabel.setText("II");
+                    B50IMGTitleLabel.setFont(Exo2TitleB50);
+                }
+                else if (B50IMGSong.getTitle().contains("〇、")) {
+                    B50IMGTitleLabel.setFont(FallBack2B50);
+                }
+                else {
+                    B50IMGTitleLabel.setFont(Exo2TitleB50);
+                }
+                B50IMGTitleLabel.setPrefWidth(208.3 * 0.975);
+                B50IMGTitleLabel.setStyle("-fx-text-fill: #333333");
+
+                Label B50IMGPTTLabel = new Label(String.format("%.3f", B50IMGSong.getPotential()));
+                B50IMGPTTLabel.setFont(Exo2InfoB50);
+                if (index + 1 < 11) {
+                    B50IMGPTTLabel.setStyle("-fx-text-fill: #8e761f");
+                }
+                else {
+                    B50IMGPTTLabel.setStyle("-fx-text-fill: #333333");
+                }
+
+                Label B50IMGScoreLabel = new Label("|   " + getPrettyScore(B50IMGSong.getScore()));
+                B50IMGScoreLabel.setFont(Exo2InfoB50);
+                B50IMGScoreLabel.setStyle("-fx-text-fill: #333333");
+
+                // Label B50IMGGradeLabel = new Label(B50IMGSong.getGrade());
+                // B50IMGGradeLabel.setFont(Exo2Info);
+                // B50IMGGradeLabel.setStyle("-fx-text-fill: #333333");
+
+                Label B50IMGClearStatusLabel = new Label(B50IMGSong.getShortClearStatus());
+                if (B50IMGSong.getShortClearStatus().equals("P")) B50IMGClearStatusLabel.setStyle("-fx-text-fill: #1d83dc");
+                else if (B50IMGSong.getShortClearStatus().equals("F")) B50IMGClearStatusLabel.setStyle("-fx-text-fill: #ae2ed9");
+                else if (B50IMGSong.getShortClearStatus().equals("C")) B50IMGClearStatusLabel.setStyle("-fx-text-fill: #602671");
+                else if (B50IMGSong.getShortClearStatus().equals("L")) B50IMGClearStatusLabel.setStyle("-fx-text-fill: #b02828");
+                B50IMGClearStatusLabel.setFont(Exo2LevelB50);
+                
+                B50IMGIndexLabel.setLayoutX(97.9 * 0.975);
+                B50IMGIndexLabel.setLayoutY(y - 15.8 * 0.975 + 14);
+                
+                B50IMGTitleLabel.setLayoutX(120.8 * 0.975);
+                B50IMGTitleLabel.setLayoutY(27.1 * 0.975 + y);
+                
+                B50IMGPTTLabel.setLayoutX(120.8 * 0.975);
+                B50IMGPTTLabel.setLayoutY(66.7 * 0.975 + y);
+                
+                B50IMGScoreLabel.setLayoutX(195.8 * 0.975);
+                B50IMGScoreLabel.setLayoutY(66.7 * 0.975 + y);
+                
+                // B50IMGGradeLabel.setLayoutX(cardIndex_x[x]);
+                // B50IMGGradeLabel.setLayoutY(cardIndex_y[y]);
+                B50IMGClearStatusLabel.setLayoutX(333.3 * 0.975);
+                B50IMGClearStatusLabel.setLayoutY(29.2 * 0.975 + y);
+                
+                B50IMG.getChildren().add(B50IMGIndexLabel);
+                B50IMG.getChildren().add(B50IMGLevelLabel);
+                B50IMG.getChildren().add(B50IMGTitleLabel);
+                B50IMG.getChildren().add(B50IMGPTTLabel);
+                B50IMG.getChildren().add(B50IMGScoreLabel);
+                // B50IMG.getChildren().add(B50IMGGradeLabel);
+                B50IMG.getChildren().add(B50IMGClearStatusLabel);
+            }
+            
+            B50SC.setContent(B50IMG);
+        }
+        else if (settings.get("B50Show", "Image").equals("Table")) {
+            settings.set("B50Show", "Table");
+            ObservableList<ScoreData> SDL50Obs = FXCollections.observableArrayList(SDL50);
+            
+            B50RIndex.setReorderable(false);
+            B50RIndex.setSortable(false);
+            B50RDiffCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getDifficulty()));
+            B50RDiffCol.setReorderable(false);
+            B50RDiffCol.setSortable(false);
+            B50RLevelCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getLevel()));
+            B50RLevelCol.setReorderable(false);
+            B50RLevelCol.setSortable(false);
+            B50RTitleCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getTitle()));
+            B50RTitleCol.setReorderable(false);
+            B50RTitleCol.setSortable(false);
+            B50RGradeCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getGrade()));
+            B50RGradeCol.setReorderable(false);
+            B50RGradeCol.setSortable(false);
+            B50RScoreCol.setCellValueFactory(cellData -> new SimpleIntegerProperty(cellData.getValue().getScore()).asObject());
+            B50RScoreCol.setReorderable(false);
+            B50RScoreCol.setSortable(false);
+            B50RPotentialCol.setCellValueFactory(cellData -> new SimpleDoubleProperty(cellData.getValue().getPotential()).asObject());
+            B50RPotentialCol.setReorderable(false);
+            B50RPotentialCol.setSortable(false);
+    
+            B50RTitleCol.setCellFactory(column -> new TableCell<ScoreData, String>() {
+                private final Tooltip tooltip = new Tooltip();
+    
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                        setTooltip(null);
+                    } else {
+                        setText(item);
+                        tooltip.setText(item);
+                        setTooltip(tooltip);
+                    }
+    
+                    TableRow<ScoreData> row = getTableRow();
+                    ScoreData SI = (row != null) ? row.getItem() : null;
+                    if (SI == null) {
+                        return;
+                    }
+    
+                    if (settings.get("B50DiffColor", "Y").equals("Y")) {
+                        String SIDiff = SI.getDifficulty();
+                        if ("PST".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #49808e");
+                        } else if ("PRS".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #90a246");
+                        } else if ("FTR".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #b95da1");
+                        } else if ("ETR".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #a178e1");
+                        } else if ("BYD".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #af4351");
+                        } else if ("INS".equals(SIDiff)) {
+                            setStyle("-fx-text-fill: #5f5ec1");
+                        }
+                    }
+                }
+            });
+    
+            B50RPotentialCol.setCellFactory(column -> new TableCell<ScoreData, Double>() {
+                @Override
+                protected void updateItem(Double item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    }
+                    else {
+                        setText(String.format("%.3f", item));
+                    }
+                }
+            });
+            
+            B50RScoreCol.setCellFactory(column -> new TableCell<ScoreData, Integer>() {
+                @Override
+                protected void updateItem(Integer item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                    } else {
+                        String commaScore = String.format("%,d", item);
+                        String commaScoreB = commaScore.replace(",", "\'");
+    
+                        String zeros = "00\'000\'000";
+    
+                        setText(zeros.substring(0, 10 - commaScoreB.length()) + commaScoreB);
+                    }
+                }
+            });
+    
+            B50RIndex.setCellFactory(column -> new TableCell<ScoreData, String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty) {
+                        setText(null);
+                    } else {
+                        setText(String.valueOf(getIndex() + 1));
+                    }
+    
+                    if (getIndex() < 10) {
+                        setStyle("-fx-text-fill: #aa9a33");
+                    }
+                    else {
+                        setStyle("");
+                    }
+                }
+            });
+    
+            int B50RIWidth = 25;
+            B50RIndex.setMinWidth(B50RIWidth);
+            B50RIndex.setMaxWidth(B50RIWidth);
+    
+            int B50RDWidth = 35;
+            B50RDiffCol.setMinWidth(B50RDWidth);
+            B50RDiffCol.setMaxWidth(B50RDWidth);
+    
+            int B50RLWidth = 35;
+            B50RLevelCol.setMinWidth(B50RLWidth);
+            B50RLevelCol.setMaxWidth(B50RLWidth);
+    
+            int B50RTWidth = 119;
+            B50RTitleCol.setMinWidth(B50RTWidth);
+            B50RTitleCol.setMaxWidth(B50RTWidth);
+    
+            int B50RGWidth = 35;
+            B50RGradeCol.setMinWidth(B50RGWidth);
+            B50RGradeCol.setMaxWidth(B50RGWidth);
+    
+            int B50RSWidth = 85;
+            B50RScoreCol.setMinWidth(B50RSWidth);
+            B50RScoreCol.setMaxWidth(B50RSWidth);
+    
+            int B50RPWidth = 50;
+            B50RPotentialCol.setMinWidth(B50RPWidth);
+            B50RPotentialCol.setMaxWidth(B50RPWidth);
+    
+            B50MainTable.setItems(SDL50Obs);
+    
+            Rectangle clip = new Rectangle();
+            clip.widthProperty().bind(B50MainTable.widthProperty());
+            clip.heightProperty().bind(B50MainTable.heightProperty());
+            clip.setArcWidth(40);
+            clip.setArcHeight(40);
+            B50MainTable.setClip(clip);
+    
+            B50MainTable.getColumns().clear();
+            B50MainTable.getColumns().add(B50RIndex);
+            B50MainTable.getColumns().add(B50RDiffCol);
+            B50MainTable.getColumns().add(B50RLevelCol);
+            B50MainTable.getColumns().add(B50RTitleCol);
+            B50MainTable.getColumns().add(B50RGradeCol);
+            B50MainTable.getColumns().add(B50RScoreCol);
+            B50MainTable.getColumns().add(B50RPotentialCol);
+            
+            B50MainTable.setMinHeight(275);
+            B50MainTable.setMaxHeight(275);
+            B50MainTable.setMinWidth(400);
+            B50MainTable.setMaxWidth(400);
+            
+            B50Main.add(B50MainTable, 5, 5);
+        }
+
         B50Main.add(B50MainControlPane, 6, 5);
-        B50Main.add(B50MainTable, 5, 5);
         B50Main.add(new Label(""), 5, 7);
         
         return B50Main;
     }
-
+    
     /* ------------------------------------------------------------------------------------------------------------- */
     /*                                                    B50Input                                                   */
     /* ------------------------------------------------------------------------------------------------------------- */
@@ -2669,8 +3667,7 @@ public class APC extends Application {
             return Difficulty;
         }
         int getDiffIndex() {
-            int DiffIndex;
-            return DiffIndex = switch(Difficulty) {
+            int DiffIndex = switch(Difficulty) {
                 case "PST" -> 0;
                 case "PRS" -> 1;
                 case "FTR" -> 2;
@@ -2679,6 +3676,7 @@ public class APC extends Application {
                 case "INS" -> 4;
                 default -> -1;
             };
+            return DiffIndex;
         }
         String getLevel() {
             return Level;
@@ -2805,7 +3803,7 @@ public class APC extends Application {
                             && S.getDifficulty().equals(song.getDiff(DiffIndex))) {
                         iterator.remove();
                         removed = true;
-                        System.out.println("수정");
+                        //System.out.println("수정");
                         break;
                     }
                 }
@@ -2885,6 +3883,8 @@ public class APC extends Application {
 
         BackButton.setOpacity(BBActiveOpacity);
         BackButton.setDisable(false);
+
+        versionLabel.setOpacity(0);
 
         GridPane B50InputPane1 = new GridPane();
         B50InputPane1.setHgap(10);
@@ -3016,98 +4016,134 @@ public class APC extends Application {
         
         TextField ScoreMatchPST_A = new TextField();
         TextFormatter<String> lengthFormatterPST_A = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 8) {
-                return change;
+            if (change.getControlNewText().length() > 8) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[0-9]*")) {
+                return null;
+            }
+            return change;
         });
         ScoreMatchPST_A.setTextFormatter(lengthFormatterPST_A);
         TextField ScoreMatchPST_B = new TextField();
         TextFormatter<String> lengthFormatterPST_B = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 8) {
-                return change;
+            if (change.getControlNewText().length() > 8) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[0-9]*")) {
+                return null;
+            }
+            return change;
         });
         ScoreMatchPST_B.setTextFormatter(lengthFormatterPST_B);
         TextField ScoreMatchPST_C = new TextField();
         TextFormatter<String> lengthFormatterPST_C = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 8) {
-                return change;
+            if (change.getControlNewText().length() > 8) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[0-9]*")) {
+                return null;
+            }
+            return change;
         });
         ScoreMatchPST_C.setTextFormatter(lengthFormatterPST_C);
         TextField ScoreMatchPRS_A = new TextField();
         TextFormatter<String> lengthFormatterPRS_A = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 8) {
-                return change;
+            if (change.getControlNewText().length() > 8) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[0-9]*")) {
+                return null;
+            }
+            return change;
         });
         ScoreMatchPRS_A.setTextFormatter(lengthFormatterPRS_A);
         TextField ScoreMatchPRS_B = new TextField();
         TextFormatter<String> lengthFormatterPRS_B = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 8) {
-                return change;
+            if (change.getControlNewText().length() > 8) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[0-9]*")) {
+                return null;
+            }
+            return change;
         });
         ScoreMatchPRS_B.setTextFormatter(lengthFormatterPRS_B);
         TextField ScoreMatchPRS_C = new TextField();
         TextFormatter<String> lengthFormatterPRS_C = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 8) {
-                return change;
+            if (change.getControlNewText().length() > 8) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[0-9]*")) {
+                return null;
+            }
+            return change;
         });
         ScoreMatchPRS_C.setTextFormatter(lengthFormatterPRS_C);
         TextField ScoreMatchFTR_A = new TextField();
         TextFormatter<String> lengthFormatterFTR_A = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 8) {
-                return change;
+            if (change.getControlNewText().length() > 8) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[0-9]*")) {
+                return null;
+            }
+            return change;
         });
         ScoreMatchFTR_A.setTextFormatter(lengthFormatterFTR_A);
         TextField ScoreMatchFTR_B = new TextField();
         TextFormatter<String> lengthFormatterFTR_B = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 8) {
-                return change;
+            if (change.getControlNewText().length() > 8) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[0-9]*")) {
+                return null;
+            }
+            return change;
         });
         ScoreMatchFTR_B.setTextFormatter(lengthFormatterFTR_B);
         TextField ScoreMatchFTR_C = new TextField();
         TextFormatter<String> lengthFormatterFTR_C = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 8) {
-                return change;
+            if (change.getControlNewText().length() > 8) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[0-9]*")) {
+                return null;
+            }
+            return change;
         });
         ScoreMatchFTR_C.setTextFormatter(lengthFormatterFTR_C);
         TextField ScoreMatchETR = new TextField();
         TextFormatter<String> lengthFormatterETR = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 8) {
-                return change;
+            if (change.getControlNewText().length() > 8) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[0-9]*")) {
+                return null;
+            }
+            return change;
         });
         ScoreMatchETR.setTextFormatter(lengthFormatterETR);
         TextField ScoreMatchBYD = new TextField();
         TextFormatter<String> lengthFormatterBYD = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 8) {
-                return change;
+            if (change.getControlNewText().length() > 8) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[0-9]*")) {
+                return null;
+            }
+            return change;
         });
         ScoreMatchBYD.setTextFormatter(lengthFormatterBYD);
         TextField ScoreMatchLast = new TextField();
         TextFormatter<String> lengthFormatter = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 8) {
-                return change;
+            if (change.getControlNewText().length() > 8) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[0-9]*")) {
+                return null;
+            }
+            return change;
         });
         ScoreMatchLast.setTextFormatter(lengthFormatter);
         ScoreMatchPST_A.setPrefWidth(100);
@@ -5946,6 +6982,8 @@ public class APC extends Application {
         BackButton.setOpacity(BBActiveOpacity);
         BackButton.setDisable(false);
 
+        versionLabel.setOpacity(0);
+
         AOInputError.setText("");
 
         B50Title.clear();
@@ -6035,7 +7073,7 @@ public class APC extends Application {
                 B50DiffSelect.setText("BYD");
         }
 
-        System.out.println(B50DiffList);
+        // System.out.println(B50DiffList);
 
         B50SelPst.setOnAction(a -> {
             if (B50SelPst.isSelected()) {
@@ -6050,7 +7088,7 @@ public class APC extends Application {
                 B50DiffList.add("0");
                 B50Diff = Integer.parseInt(B50DiffList.get(0));
                 B50DiffSelect.setText("PST");
-                System.out.println(B50Diff);
+                // System.out.println(B50Diff);
             }
         });
         B50SelPrs.setOnAction(a -> {
@@ -6066,7 +7104,7 @@ public class APC extends Application {
                 B50DiffList.add("1");
                 B50Diff = Integer.parseInt(B50DiffList.get(0));
                 B50DiffSelect.setText("PRS");
-                System.out.println(B50Diff);
+                // System.out.println(B50Diff);
             }
         });
         B50SelFtr.setOnAction(a -> {
@@ -6082,7 +7120,7 @@ public class APC extends Application {
                 B50DiffList.add("2");
                 B50Diff = Integer.parseInt(B50DiffList.get(0));
                 B50DiffSelect.setText("FTR");
-                System.out.println(B50Diff);
+                // System.out.println(B50Diff);
             }
         });
         B50SelEtr.setOnAction(a -> {
@@ -6098,7 +7136,7 @@ public class APC extends Application {
                 B50DiffList.add("3");
                 B50Diff = Integer.parseInt(B50DiffList.get(0));
                 B50DiffSelect.setText("ETR");
-                System.out.println(B50Diff);
+                // System.out.println(B50Diff);
             }
         });
         B50SelByd.setOnAction(a -> {
@@ -6114,7 +7152,7 @@ public class APC extends Application {
                 B50DiffList.add("4");
                 B50Diff = Integer.parseInt(B50DiffList.get(0));
                 B50DiffSelect.setText("BYD");
-                System.out.println(B50Diff);
+                // System.out.println(B50Diff);
             }
         });
 
@@ -6247,7 +7285,7 @@ public class APC extends Application {
                         showErrorMessage("점수 확인", String.format("유효하지 않은 점수입니다." + "%n" + "점수는 %s 이하, 0 이상의 정수여야 합니다.", 10000000 + B50song.getNotes(B50DiffInt)), "확인", 395, 120);
                     }
                 }
-                System.out.println(B50DiffList + " " + B50Diff);
+                // System.out.println(B50DiffList + " " + B50Diff);
             }
             catch (IndexOutOfBoundsException IOOBE_Title) {
                 showErrorMessage("입력 확인", String.format("악곡이 입력되지 않았습니다."), "확인", 270, 105);
@@ -6297,7 +7335,7 @@ public class APC extends Application {
                         showErrorMessage("점수 확인", String.format("유효하지 않은 점수입니다." + "%n" + "점수는 %s 이하, 0 이상의 정수여야 합니다.", 10000000 + B50song.getNotes(B50DiffInt)), "확인", 395, 120);
                     }
                 }
-                System.out.println(B50DiffList + " " + B50Diff);
+                // System.out.println(B50DiffList + " " + B50Diff);
             }
             catch (IndexOutOfBoundsException IOOBE_Title) {
                 showErrorMessage("입력 확인", String.format("악곡이 입력되지 않았습니다."), "확인", 270, 105);
@@ -6347,7 +7385,7 @@ public class APC extends Application {
                         showErrorMessage("점수 확인", String.format("유효하지 않은 점수입니다." + "%n" + "점수는 %s 이하, 0 이상의 정수여야 합니다.", 10000000 + B50song.getNotes(B50DiffInt)), "확인", 395, 120);
                     }
                 }
-                System.out.println(B50DiffList + " " + B50Diff);
+                // System.out.println(B50DiffList + " " + B50Diff);
             }
             catch (IndexOutOfBoundsException IOOBE_Title) {
                 showErrorMessage("입력 확인", String.format("악곡이 입력되지 않았습니다."), "확인", 270, 105);
@@ -6397,7 +7435,7 @@ public class APC extends Application {
                         showErrorMessage("점수 확인", String.format("유효하지 않은 점수입니다." + "%n" + "점수는 %s 이하, 0 이상의 정수여야 합니다.", 10000000 + B50song.getNotes(B50DiffInt)), "확인", 395, 120);
                     }
                 }
-                System.out.println(B50DiffList + " " + B50Diff);
+                // System.out.println(B50DiffList + " " + B50Diff);
             }
             catch (IndexOutOfBoundsException IOOBE_Title) {
                 showErrorMessage("입력 확인", String.format("악곡이 입력되지 않았습니다."), "확인", 270, 105);
@@ -6447,7 +7485,7 @@ public class APC extends Application {
                         showErrorMessage("점수 확인", String.format("유효하지 않은 점수입니다." + "%n" + "점수는 %s 이하, 0 이상의 정수여야 합니다.", 10000000 + B50song.getNotes(B50DiffInt)), "확인", 395, 120);
                     }
                 }
-                System.out.println(B50DiffList + " " + B50Diff);
+                // System.out.println(B50DiffList + " " + B50Diff);
             }
             catch (IndexOutOfBoundsException IOOBE_Title) {
                 showErrorMessage("입력 확인", String.format("악곡이 입력되지 않았습니다."), "확인", 270, 105);
@@ -6497,7 +7535,7 @@ public class APC extends Application {
                         showErrorMessage("점수 확인", String.format("유효하지 않은 점수입니다." + "%n" + "점수는 %s 이하, 0 이상의 정수여야 합니다.", 10000000 + B50song.getNotes(B50DiffInt)), "확인", 395, 120);
                     }
                 }
-                System.out.println(B50DiffList + " " + B50Diff);
+                // System.out.println(B50DiffList + " " + B50Diff);
             }
             catch (IndexOutOfBoundsException IOOBE_Title) {
                 showErrorMessage("입력 확인", String.format("악곡이 입력되지 않았습니다."), "확인", 270, 105);
@@ -6547,7 +7585,7 @@ public class APC extends Application {
                         showErrorMessage("점수 확인", String.format("유효하지 않은 점수입니다." + "%n" + "점수는 %s 이하, 0 이상의 정수여야 합니다.", 10000000 + B50song.getNotes(B50DiffInt)), "확인", 395, 120);
                     }
                 }
-                System.out.println(B50DiffList + " " + B50Diff);
+                // System.out.println(B50DiffList + " " + B50Diff);
             }
             catch (IndexOutOfBoundsException IOOBE_Title) {
                 showErrorMessage("입력 확인", String.format("악곡이 입력되지 않았습니다."), "확인", 270, 105);
@@ -6597,7 +7635,7 @@ public class APC extends Application {
                         showErrorMessage("점수 확인", String.format("유효하지 않은 점수입니다." + "%n" + "점수는 %s 이하, 0 이상의 정수여야 합니다.", 10000000 + B50song.getNotes(B50DiffInt)), "확인", 395, 120);
                     }
                 }
-                System.out.println(B50DiffList + " " + B50Diff);
+                // System.out.println(B50DiffList + " " + B50Diff);
             }
             catch (IndexOutOfBoundsException IOOBE_Title) {
                 showErrorMessage("입력 확인", String.format("악곡이 입력되지 않았습니다."), "확인", 270, 105);
@@ -6647,7 +7685,7 @@ public class APC extends Application {
                         showErrorMessage("점수 확인", String.format("유효하지 않은 점수입니다." + "%n" + "점수는 %s 이하, 0 이상의 정수여야 합니다.", 10000000 + B50song.getNotes(B50DiffInt)), "확인", 395, 120);
                     }
                 }
-                System.out.println(B50DiffList + " " + B50Diff);
+                // System.out.println(B50DiffList + " " + B50Diff);
             }
             catch (IndexOutOfBoundsException IOOBE_Title) {
                 showErrorMessage("입력 확인", String.format("악곡이 입력되지 않았습니다."), "확인", 270, 105);
@@ -6697,7 +7735,7 @@ public class APC extends Application {
                         showErrorMessage("점수 확인", String.format("유효하지 않은 점수입니다." + "%n" + "점수는 %s 이하, 0 이상의 정수여야 합니다.", 10000000 + B50song.getNotes(B50DiffInt)), "확인", 395, 120);
                     }
                 }
-                System.out.println(B50DiffList + " " + B50Diff);
+                // System.out.println(B50DiffList + " " + B50Diff);
             }
             catch (IndexOutOfBoundsException IOOBE_Title) {
                 showErrorMessage("입력 확인", String.format("악곡이 입력되지 않았습니다."), "확인", 270, 105);
@@ -6727,31 +7765,31 @@ public class APC extends Application {
                 B50DiffList.clear();
                 B50DiffList.add("0");
                 B50Diff = Integer.parseInt(B50DiffList.get(0));
-                System.out.println(B50Diff);
+                // System.out.println(B50Diff);
             }
             else if (B50SelPrs.isSelected()) {
                 B50DiffList.clear();
                 B50DiffList.add("1");
                 B50Diff = Integer.parseInt(B50DiffList.get(0));
-                System.out.println(B50Diff);
+                // System.out.println(B50Diff);
             }
             else if (B50SelFtr.isSelected()) {
                 B50DiffList.clear();
                 B50DiffList.add("2");
                 B50Diff = Integer.parseInt(B50DiffList.get(0));
-                System.out.println(B50Diff);
+                // System.out.println(B50Diff);
             }
             else if (B50SelEtr.isSelected()) {
                 B50DiffList.clear();
                 B50DiffList.add("3");
                 B50Diff = Integer.parseInt(B50DiffList.get(0));
-                System.out.println(B50Diff);
+                // System.out.println(B50Diff);
             }
             else if (B50SelByd.isSelected()) {
                 B50DiffList.clear();
                 B50DiffList.add("4");
                 B50Diff = Integer.parseInt(B50DiffList.get(0));
-                System.out.println(B50Diff);
+                // System.out.println(B50Diff);
             }
 
             B50Title.clear();
@@ -6820,8 +7858,6 @@ public class APC extends Application {
                     
                     for (int i = 0; i < 10; i++) {
                         String Title = B50Title.get(i);
-                        String ScoreStr = B50ScoreStr.get(i);
-                        String Artist = B50Artist.get(i);
                         String Cleared = B50Cleared.get(i);
                         Boolean Found = false;
                         RecievedSong = null;
@@ -6905,7 +7941,7 @@ public class APC extends Application {
                                 }
                             }
                             catch (Exception e) {
-                                System.out.println("Quon (WACCA) 검색 실패");
+                                // System.out.println("Quon (WACCA) 검색 실패");
                             }
                         }
                         else if (Title.equals("Quon") && B50Artist.get(i).contains("Feryquitous")) {
@@ -6987,7 +8023,7 @@ public class APC extends Application {
                                 }
                             }
                             catch (Exception E) {
-                                System.out.println("Quon (Lanota) 검색 실패");
+                                // System.out.println("Quon (Lanota) 검색 실패");
                             }
                         }
                         else if (Title.equals("Genesis") && B50Artist.get(i).contains("Iris")) {
@@ -7069,7 +8105,7 @@ public class APC extends Application {
                                 }
                             }
                             catch (Exception E) {
-                                System.out.println("Genesis (Arcaea) 검색 실패");
+                                // System.out.println("Genesis (Arcaea) 검색 실패");
                             }
                         }
                         else if (Title.equals("Genesis") && B50Artist.get(i).contains("Morrigan feat.Lily")) {
@@ -7152,7 +8188,7 @@ public class APC extends Application {
                             }
                             
                             catch (Exception E) {
-                                System.out.println("Genesis (Arcaea) 검색 실패");
+                                // System.out.println("Genesis (Arcaea) 검색 실패");
                             }
                         }
                         else if (Title.equals("Renegade") && B50Artist.get(i).contains("sky_delta")) {
@@ -7234,7 +8270,7 @@ public class APC extends Application {
                                 }
                             }
                             catch (Exception E) {
-                                System.out.println("Renegade (Arcaea) 검색 실패");
+                                // System.out.println("Renegade (Arcaea) 검색 실패");
                             }
                         }
                         else if (Title.equals("Renegade") && B50Artist.get(i).contains("Jason Walsh, Substantial, X. ARI")) {
@@ -7317,7 +8353,7 @@ public class APC extends Application {
                             }
                             
                             catch (Exception E) {
-                                System.out.println("Renegade (Arknights) 검색 실패");
+                                // System.out.println("Renegade (Arknights) 검색 실패");
                             }
                         }
                         else if (Title.equals("(II)")) {
@@ -7400,7 +8436,7 @@ public class APC extends Application {
                             }
                             
                             catch (Exception E) {
-                                System.out.println("͟͝͞Ⅱ́̕ (II) 검색 실패");
+                                // System.out.println("͟͝͞Ⅱ́̕ (II) 검색 실패");
                             }
                         }
                         else if (Title.equals("⊥⊬")) {
@@ -7483,7 +8519,7 @@ public class APC extends Application {
                             }
                             
                             catch (Exception E) {
-                                System.out.println("⊥⊬ (Sacrosanct) 검색 실패");
+                                // System.out.println("⊥⊬ (Sacrosanct) 검색 실패");
                             }
                         }
                         else {
@@ -7567,20 +8603,20 @@ public class APC extends Application {
                                         B50DiffSelect.setText("BYD");
                                     }
                                     RecievedSongs.clear();
-                                    System.out.println(RecievedSongs);
+                                    // System.out.println(RecievedSongs);
                                     notChecked = false;
                                     break;
                                 }
                             }
                         }
-                        System.out.println();
-                        System.out.println(B50Diff);
-                        System.out.println(Title);
-                        System.out.println(ScoreStr);
-                        System.out.println(Artist);
-                        System.out.println(Cleared);
-                        System.out.println();
-                        System.out.println(RecievedSongs);
+                        // System.out.println();
+                        // System.out.println(B50Diff);
+                        // System.out.println(Title);
+                        // System.out.println(ScoreStr);
+                        // System.out.println(Artist);
+                        // System.out.println(Cleared);
+                        // System.out.println();
+                        // System.out.println(RecievedSongs);
                     }
 
                     for (Songs S : RecievedSongs) {
@@ -7653,7 +8689,7 @@ public class APC extends Application {
                                 B50DiffSelect.setText("BYD");
                             }
                             RecievedSongs.clear();
-                            System.out.println(RecievedSongs);
+                            // System.out.println(RecievedSongs);
                         }
                     }
 
@@ -7859,7 +8895,7 @@ public class APC extends Application {
                     }
                 }
                 else {
-                    System.out.println("Something is empty");
+                    // System.out.println("Something is empty");
                     showErrorMessage("입력 확인", String.format("유효하지 않은 정보가 포함되어 있습니다."), "확인", 340, 105);
                     RecievedSongs.clear();
                 }
@@ -7871,7 +8907,7 @@ public class APC extends Application {
                 else {
                     AOInputError.setText(String.format("유효하지 않은 입력입니다.%n%n입력 문자열은%n\'logo-arc\'로 시작,%n\'© [연도] lowirov.[버전]\'%n으로 완료되어야 합니다."));
                     RecievedSongs.clear();
-                    System.out.println("IndexOutOfBoundsException");
+                    // System.out.println("IndexOutOfBoundsException");
                     TitleMatchLabel1.setText("[난이도] 제목");
                     TitleMatchLabel2.setText("[난이도] 제목");
                     TitleMatchLabel3.setText("[난이도] 제목");
@@ -7906,7 +8942,7 @@ public class APC extends Application {
             }
             catch (Exception f) {
                 AOInputError.setText(String.format("유효하지 않은 입력입니다.%n%n입력 문자열은%n\'logo-arc\'로 시작,%n\'© [연도] lowirov.[버전]\'%n으로 완료되어야 합니다."));
-                System.out.println("Exception but not IndexOutOfBoundsException");
+                // System.out.println("Exception but not IndexOutOfBoundsException");
                 RecievedSongs.clear();
             }
         });
@@ -7916,31 +8952,31 @@ public class APC extends Application {
                 B50DiffList.clear();
                 B50DiffList.add("0");
                 B50Diff = Integer.parseInt(B50DiffList.get(0));
-                System.out.println(B50Diff);
+                // System.out.println(B50Diff);
             }
             else if (B50SelPrs.isSelected()) {
                 B50DiffList.clear();
                 B50DiffList.add("1");
                 B50Diff = Integer.parseInt(B50DiffList.get(0));
-                System.out.println(B50Diff);
+                // System.out.println(B50Diff);
             }
             else if (B50SelFtr.isSelected()) {
                 B50DiffList.clear();
                 B50DiffList.add("2");
                 B50Diff = Integer.parseInt(B50DiffList.get(0));
-                System.out.println(B50Diff);
+                // System.out.println(B50Diff);
             }
             else if (B50SelEtr.isSelected()) {
                 B50DiffList.clear();
                 B50DiffList.add("3");
                 B50Diff = Integer.parseInt(B50DiffList.get(0));
-                System.out.println(B50Diff);
+                // System.out.println(B50Diff);
             }
             else if (B50SelByd.isSelected()) {
                 B50DiffList.clear();
                 B50DiffList.add("4");
                 B50Diff = Integer.parseInt(B50DiffList.get(0));
-                System.out.println(B50Diff);
+                // System.out.println(B50Diff);
             }
 
             B50Title.clear();
@@ -8009,8 +9045,6 @@ public class APC extends Application {
                     
                     for (int i = 0; i < 10; i++) {
                         String Title = B50Title.get(i);
-                        String ScoreStr = B50ScoreStr.get(i);
-                        String Artist = B50Artist.get(i);
                         String Cleared = B50Cleared.get(i);
                         Boolean Found = false;
                         RecievedSong = null;
@@ -8094,7 +9128,7 @@ public class APC extends Application {
                                 }
                             }
                             catch (Exception e) {
-                                System.out.println("Quon (WACCA) 검색 실패");
+                                // System.out.println("Quon (WACCA) 검색 실패");
                             }
                         }
                         else if (Title.equals("Quon") && B50Artist.get(i).contains("Feryquitous")) {
@@ -8176,7 +9210,7 @@ public class APC extends Application {
                                 }
                             }
                             catch (Exception E) {
-                                System.out.println("Quon (Lanota) 검색 실패");
+                                // System.out.println("Quon (Lanota) 검색 실패");
                             }
                         }
                         else if (Title.equals("Genesis") && B50Artist.get(i).contains("Iris")) {
@@ -8258,7 +9292,7 @@ public class APC extends Application {
                                 }
                             }
                             catch (Exception E) {
-                                System.out.println("Genesis (Arcaea) 검색 실패");
+                                // System.out.println("Genesis (Arcaea) 검색 실패");
                             }
                         }
                         else if (Title.equals("Genesis") && B50Artist.get(i).contains("Morrigan feat.Lily")) {
@@ -8341,7 +9375,7 @@ public class APC extends Application {
                             }
                             
                             catch (Exception E) {
-                                System.out.println("Genesis (Arcaea) 검색 실패");
+                                // System.out.println("Genesis (Arcaea) 검색 실패");
                             }
                         }
                         else if (Title.equals("(II)")) {
@@ -8424,7 +9458,7 @@ public class APC extends Application {
                             }
                             
                             catch (Exception E) {
-                                System.out.println("͟͝͞Ⅱ́̕ (II) 검색 실패");
+                                // System.out.println("͟͝͞Ⅱ́̕ (II) 검색 실패");
                             }
                         }
                         else if (Title.equals("⊥⊬")) {
@@ -8507,7 +9541,7 @@ public class APC extends Application {
                             }
                             
                             catch (Exception E) {
-                                System.out.println("⊥⊬ (Sacrosanct) 검색 실패");
+                                // System.out.println("⊥⊬ (Sacrosanct) 검색 실패");
                             }
                         }
                         else if (Title.equals("Renegade") && B50Artist.get(i).contains("sky_delta")) {
@@ -8589,7 +9623,7 @@ public class APC extends Application {
                                 }
                             }
                             catch (Exception E) {
-                                System.out.println("Renegade (Arcaea) 검색 실패");
+                                // System.out.println("Renegade (Arcaea) 검색 실패");
                             }
                         }
                         else if (Title.equals("Renegade") && B50Artist.get(i).contains("Jason Walsh, Substantial, X. ARI")) {
@@ -8672,7 +9706,7 @@ public class APC extends Application {
                             }
                             
                             catch (Exception E) {
-                                System.out.println("Renegade (Arknights) 검색 실패");
+                                // System.out.println("Renegade (Arknights) 검색 실패");
                             }
                         }
                         else {
@@ -8756,20 +9790,20 @@ public class APC extends Application {
                                         B50DiffSelect.setText("BYD");
                                     }
                                     RecievedSongs.clear();
-                                    System.out.println(RecievedSongs);
+                                    // System.out.println(RecievedSongs);
                                     notChecked = false;
                                     break;
                                 }
                             }
                         }
-                        System.out.println();
-                        System.out.println(B50Diff);
-                        System.out.println(Title);
-                        System.out.println(ScoreStr);
-                        System.out.println(Artist);
-                        System.out.println(Cleared);
-                        System.out.println();
-                        System.out.println(RecievedSongs);
+                        // System.out.println();
+                        // System.out.println(B50Diff);
+                        // System.out.println(Title);
+                        // System.out.println(ScoreStr);
+                        // System.out.println(Artist);
+                        // System.out.println(Cleared);
+                        // System.out.println();
+                        // System.out.println(RecievedSongs);
                     }
 
                     for (Songs S : RecievedSongs) {
@@ -9297,6 +10331,8 @@ public class APC extends Application {
         BackButton.setOpacity(BBActiveOpacity);
         BackButton.setDisable(false);
 
+        versionLabel.setOpacity(0);
+
         ToggleGroup CSPST = new ToggleGroup();
         RadioMenuItem SelPMPST = new RadioMenuItem("Pure Memory");
         SelPMPST.setToggleGroup(CSPST);
@@ -9751,7 +10787,7 @@ public class APC extends Application {
         GridPane UserSettingsGrid1 = new GridPane();
         UserSettingsGrid1.setHgap(10);
         UserSettingsGrid1.setVgap(10);
-        Label UsernameLabel = new Label("닉네임 설정");
+        Label UsernameLabel = new Label("닉네임");
         UsernameLabel.getStyleClass().add("settingsCategorySubTitle");
         UserSettingsGrid1.add(UsernameLabel, 0, 0);
         GridPane UsernameSettingsGrid = new GridPane();
@@ -9759,10 +10795,13 @@ public class APC extends Application {
         UsernameSettingsGrid.setVgap(20);
         TextField UsernameField = new TextField();
         TextFormatter<String> lengthFormatterUNF = new TextFormatter<>(change -> {
-            if (change.getControlNewText().length() <= 15) {
-                return change;
+            if (change.getControlNewText().length() > 15) {
+                return null;
             }
-            return null;
+            if (!change.getControlNewText().matches("[\\x20-\\x7E]*")) {
+                return null;
+            }
+            return change;
         });
         UsernameField.setTextFormatter(lengthFormatterUNF);
         UsernameField.setPrefWidth(150);
@@ -9794,7 +10833,7 @@ public class APC extends Application {
         GridPane ThemeSettingsGrid = new GridPane();
         ThemeSettingsGrid.setHgap(10);
         ThemeSettingsGrid.setVgap(10);
-        Label ThemeLabel = new Label("테마 설정");
+        Label ThemeLabel = new Label("테마");
         ThemeLabel.getStyleClass().add("settingsCategorySubTitle");
         ThemeSettingsGrid.add(ThemeLabel, 0, 0);
         ToggleGroup ThemeSelection = new ToggleGroup();
@@ -9809,7 +10848,7 @@ public class APC extends Application {
         CustomTheme.setToggleGroup(ThemeSelection);*/
         GridPane ThemeGrid = new GridPane();
         ThemeGrid.getStyleClass().add("Panes");
-        ThemeGrid.setHgap(75);
+        ThemeGrid.setHgap(73);
         ThemeGrid.setVgap(10);
         ThemeGrid.add(LightTheme, 0, 0);
         ThemeGrid.add(DarkTheme, 1, 0);
@@ -9840,7 +10879,7 @@ public class APC extends Application {
                settings.set("Theme", "Light");
                try {
                    /*//System.out.println(settingsScroll.getScene());*/
-                   String cssPath = getClass().getResource("/css/APCLight.css").toExternalForm();
+                   String cssPath = getClass().getResource("/CSS/APCLight.css").toExternalForm();
                    settingsScroll.getScene().getStylesheets().clear();
                    settingsScroll.getScene().getStylesheets().add(cssPath);
                    /*//System.out.println("Light성공");*/
@@ -9850,7 +10889,7 @@ public class APC extends Application {
                     try {
                         /*//System.out.println(settingsScroll.getScene());*/
                         settingsScroll.getScene().getStylesheets().clear();
-                        settingsScroll.getScene().getStylesheets().add(new java.io.File("src/main/resources/css/APCLight.css").toURI().toURL().toExternalForm());
+                        settingsScroll.getScene().getStylesheets().add(new java.io.File("src/main/resources/CSS/APCLight.css").toURI().toURL().toExternalForm());
                         /*//System.out.println("Light성공");*/
                     }
                     catch (Exception f) {
@@ -9864,7 +10903,7 @@ public class APC extends Application {
                 settings.set("Theme", "Dark");
                 try {
                     /*//System.out.println(settingsScroll.getScene());*/
-                    String cssPath = getClass().getResource("/css/APCDark.css").toExternalForm();
+                    String cssPath = getClass().getResource("/CSS/APCDark.css").toExternalForm();
                     settingsScroll.getScene().getStylesheets().clear();
                     settingsScroll.getScene().getStylesheets().add(cssPath);
                     /*//System.out.println("Dark성공");*/
@@ -9874,7 +10913,7 @@ public class APC extends Application {
                     try {
                         /*//System.out.println(settingsScroll.getScene());*/
                         settingsScroll.getScene().getStylesheets().clear();
-                        settingsScroll.getScene().getStylesheets().add(new java.io.File("src/main/resources/css/APCDark.css").toURI().toURL().toExternalForm());
+                        settingsScroll.getScene().getStylesheets().add(new java.io.File("src/main/resources/CSS/APCDark.css").toURI().toURL().toExternalForm());
                         /*//System.out.println("Dark성공");*/
                     }
                     catch (Exception f) {
@@ -9887,7 +10926,7 @@ public class APC extends Application {
             /*else if (CustomTheme.isSelected()) {
                 settings.set("Theme", "Custom");
                 try {
-                    String cssPath = getClass().getResource("/css/APCCustom.css").toExternalForm();
+                    String cssPath = getClass().getResource("/CSS/APCCustom.css").toExternalForm();
                     settingsScroll.getScene().getStylesheets().clear();
                     settingsScroll.getScene().getStylesheets().add(cssPath);
                     //System.out.println("Custom성공");
@@ -9896,7 +10935,7 @@ public class APC extends Application {
                     e.printStackTrace();
                     try {
                         settingsScroll.getScene().getStylesheets().clear();
-                        settingsScroll.getScene().getStylesheets().add(new java.io.File("src/main/resources/css/APCCustom.css").toURI().toURL().toExternalForm());
+                        settingsScroll.getScene().getStylesheets().add(new java.io.File("src/main/resources/CSS/APCCustom.css").toURI().toURL().toExternalForm());
                         //System.out.println("Custom성공");
                     }
                     catch (Exception f) {
@@ -9906,6 +10945,51 @@ public class APC extends Application {
                 }
                 //System.out.println(themeStatus);
             }*/
+        });
+
+        GridPane MainLogoGrid = new GridPane();
+        MainLogoGrid.setHgap(10);
+        MainLogoGrid.setVgap(10);
+        Label MainLogoLabel = new Label("메인 메뉴 APC 로고 표시");
+        MainLogoLabel.setFocusTraversable(false);
+        MainLogoLabel.getStyleClass().add("settingsCategorySubTitle");
+        MainLogoGrid.add(MainLogoLabel, 0, 0);
+        ToggleGroup MainLogoTG = new ToggleGroup();
+        RadioButton MainLogoYes = new RadioButton("로고 표시");
+        MainLogoYes.getStyleClass().add("RadioButton");
+        MainLogoYes.setToggleGroup(MainLogoTG);
+        RadioButton MainLogoNo = new RadioButton("로고 미표시");
+        MainLogoNo.getStyleClass().add("RadioButton");
+        MainLogoNo.setToggleGroup(MainLogoTG);
+        GridPane MainLogoTBGrid = new GridPane();
+        MainLogoTBGrid.setHgap(85);
+        MainLogoTBGrid.add(MainLogoYes, 0, 0);
+        MainLogoTBGrid.add(MainLogoNo, 1, 0);
+        MainLogoGrid.add(MainLogoTBGrid, 0, 1);
+        DisplaySettingsGrid.add(MainLogoGrid, 0, 3);
+        
+        if (settings.get("MainLogoShow", "Y").equals("Y")) {
+            settings.set("MainLogoShow", "Y");
+            MainLogoYes.setSelected(true);
+            MainLogoNo.setSelected(false);
+        }
+        else if (settings.get("MainLogoShow", "Y").equals("N")) {
+            settings.set("MainLogoShow", "N");
+            MainLogoYes.setSelected(false);
+            MainLogoNo.setSelected(true);
+        }
+        
+        MainLogoTG.selectedToggleProperty().addListener((obs, old, val) -> {
+            if (MainLogoYes.isSelected()) {
+                settings.set("MainLogoShow", "Y");
+                MainLogoYes.setSelected(true);
+                MainLogoNo.setSelected(false);
+            }
+            else if (MainLogoNo.isSelected()) {
+                settings.set("MainLogoShow", "N");
+                MainLogoYes.setSelected(false);
+                MainLogoNo.setSelected(true);
+            }
         });
         
         settingsGrid.add(DisplaySettingsGrid, 5, 2);
@@ -9922,7 +11006,7 @@ public class APC extends Application {
         GridPane clearCheckBoxDefaultSettingsGrid = new GridPane();
         clearCheckBoxDefaultSettingsGrid.setHgap(10);
         clearCheckBoxDefaultSettingsGrid.setVgap(10);
-        Label clearCheckBoxDefaultSettings = new Label("클리어 체크박스 기본값 설정");
+        Label clearCheckBoxDefaultSettings = new Label("클리어 체크박스 기본값");
         clearCheckBoxDefaultSettings.setFocusTraversable(false);
         clearCheckBoxDefaultSettings.getStyleClass().add("settingsCategorySubTitle");
         clearCheckBoxDefaultSettingsGrid.add(clearCheckBoxDefaultSettings, 0, 0);
@@ -9943,7 +11027,7 @@ public class APC extends Application {
         
         GridPane clearCheckBoxDefaultGrid = new GridPane();
         clearCheckBoxDefaultGrid.getStyleClass().add("Panes");
-        clearCheckBoxDefaultGrid.setHgap(45);
+        clearCheckBoxDefaultGrid.setHgap(44);
         clearCheckBoxDefaultGrid.setVgap(10);
         clearCheckBoxDefaultGrid.add(clearChecked, 0, 0);
         clearCheckBoxDefaultGrid.add(clearUnchecked, 1, 0);
@@ -10029,7 +11113,7 @@ public class APC extends Application {
         GridPane clearStatusGrid = new GridPane();
         clearStatusGrid.setHgap(10);
         clearStatusGrid.setVgap(10);
-        Label clearStatusDefault = new Label("클리어 상태 기본값 설정");
+        Label clearStatusDefault = new Label("클리어 상태 기본값");
         clearStatusDefault.setFocusTraversable(false);
         clearStatusDefault.getStyleClass().add("settingsCategorySubTitle");
         clearStatusGrid.add(clearStatusDefault, 0, 0);
@@ -10058,7 +11142,7 @@ public class APC extends Application {
         GridPane autoClearSettingsGrid = new GridPane();
         autoClearSettingsGrid.setHgap(10);
         autoClearSettingsGrid.setVgap(10);
-        Label autoClearLabel = new Label("스코어 데이터 붙여넣기 필드 비우기 설정");
+        Label autoClearLabel = new Label("스코어 데이터 붙여넣기 필드 비우기");
         autoClearLabel.getStyleClass().add("settingsCategorySubTitle");
         autoClearSettingsGrid.add(autoClearLabel, 0, 0);
         ToggleGroup autoClearSelection = new ToggleGroup();
@@ -10070,7 +11154,7 @@ public class APC extends Application {
         DoNotClear.setToggleGroup(autoClearSelection);
         GridPane autoClearGrid = new GridPane();
         autoClearGrid.getStyleClass().add("Panes");
-        autoClearGrid.setHgap(75);
+        autoClearGrid.setHgap(73);
         autoClearGrid.setVgap(10);
         autoClearGrid.add(AutoClear, 0, 0);
         autoClearGrid.add(DoNotClear, 1, 0);
@@ -10104,7 +11188,7 @@ public class APC extends Application {
         GridPane B50DiffColorGrid = new GridPane();
         B50DiffColorGrid.setHgap(10);
         B50DiffColorGrid.setVgap(10);
-        Label B50DiffColorLabel = new Label("B50 난이도별 색상 표시 설정");
+        Label B50DiffColorLabel = new Label("B50 표로 보기 난이도별 색상 표시");
         B50DiffColorLabel.setFocusTraversable(false);
         B50DiffColorLabel.getStyleClass().add("settingsCategorySubTitle");
         B50DiffColorGrid.add(B50DiffColorLabel, 0, 0);
@@ -10149,7 +11233,7 @@ public class APC extends Application {
         GridPane B50ClearColorGrid = new GridPane();
         B50ClearColorGrid.setHgap(10);
         B50ClearColorGrid.setVgap(10);
-        Label B50ClearColorLabel = new Label("B50 클리어별 색상 표시 설정");
+        Label B50ClearColorLabel = new Label("B50 표로 보기 클리어별 색상 표시");
         B50ClearColorLabel.setFocusTraversable(false);
         B50ClearColorLabel.getStyleClass().add("settingsCategorySubTitle");
         B50ClearColorGrid.add(B50ClearColorLabel, 0, 0);
@@ -10191,6 +11275,141 @@ public class APC extends Application {
             }
         });
 
+        GridPane B50ShowGrid = new GridPane();
+        B50ShowGrid.setHgap(10);
+        B50ShowGrid.setVgap(10);
+        Label B50ShowLabel = new Label("B50 조회 및 관리 표시 방법");
+        B50ShowLabel.setFocusTraversable(false);
+        B50ShowLabel.getStyleClass().add("settingsCategorySubTitle");
+        B50ShowGrid.add(B50ShowLabel, 0, 0);
+        ToggleGroup B50ShowTG = new ToggleGroup();
+        RadioButton B50ShowImage = new RadioButton("이미지로 보기");
+        B50ShowImage.getStyleClass().add("RadioButton");
+        B50ShowImage.setToggleGroup(B50ShowTG);
+        RadioButton B50ShowTable = new RadioButton("표로 보기");
+        B50ShowTable.getStyleClass().add("RadioButton");
+        B50ShowTable.setToggleGroup(B50ShowTG);
+        GridPane B50ShowTBGrid = new GridPane();
+        B50ShowTBGrid.setHgap(61);
+        B50ShowTBGrid.add(B50ShowImage, 0, 0);
+        B50ShowTBGrid.add(B50ShowTable, 1, 0);
+        B50ShowGrid.add(B50ShowTBGrid, 0, 1);
+        B50SettingsGrid.add(B50ShowGrid, 0, 9);
+        
+        if (settings.get("B50Show", "Image").equals("Image")) {
+            settings.set("B50Show", "Image");
+            B50ShowImage.setSelected(true);
+            B50ShowTable.setSelected(false);
+        }
+        else if (settings.get("B50Show", "Image").equals("Table")) {
+            settings.set("B50Show", "Table");
+            B50ShowImage.setSelected(false);
+            B50ShowTable.setSelected(true);
+        }
+        
+        B50ShowTG.selectedToggleProperty().addListener((obs, old, val) -> {
+            if (B50ShowImage.isSelected()) {
+                settings.set("B50Show", "Image");
+                B50ShowImage.setSelected(true);
+                B50ShowTable.setSelected(false);
+            }
+            else if (B50ShowTable.isSelected()) {
+                settings.set("B50Show", "Table");
+                B50ShowImage.setSelected(false);
+                B50ShowTable.setSelected(true);
+            }
+        });
+
+        GridPane B50ShowBiggerGrid = new GridPane();
+        B50ShowBiggerGrid.setHgap(10);
+        B50ShowBiggerGrid.setVgap(10);
+        Label B50ShowBiggerLabel = new Label("B50 크게 보기 표시 방법");
+        B50ShowBiggerLabel.setFocusTraversable(false);
+        B50ShowBiggerLabel.getStyleClass().add("settingsCategorySubTitle");
+        B50ShowBiggerGrid.add(B50ShowBiggerLabel, 0, 0);
+        ToggleGroup B50ShowBiggerTG = new ToggleGroup();
+        RadioButton B50ShowBiggerImage = new RadioButton("이미지로 보기");
+        B50ShowBiggerImage.getStyleClass().add("RadioButton");
+        B50ShowBiggerImage.setToggleGroup(B50ShowBiggerTG);
+        RadioButton B50ShowBiggerTable = new RadioButton("표로 보기");
+        B50ShowBiggerTable.getStyleClass().add("RadioButton");
+        B50ShowBiggerTable.setToggleGroup(B50ShowBiggerTG);
+        GridPane B50ShowBiggerTBGrid = new GridPane();
+        B50ShowBiggerTBGrid.setHgap(61);
+        B50ShowBiggerTBGrid.add(B50ShowBiggerImage, 0, 0);
+        B50ShowBiggerTBGrid.add(B50ShowBiggerTable, 1, 0);
+        B50ShowBiggerGrid.add(B50ShowBiggerTBGrid, 0, 1);
+        B50SettingsGrid.add(B50ShowBiggerGrid, 0, 11);
+        
+        if (settings.get("B50ShowBigger", "Image").equals("Image")) {
+            settings.set("B50ShowBigger", "Image");
+            B50ShowBiggerImage.setSelected(true);
+            B50ShowBiggerTable.setSelected(false);
+        }
+        else if (settings.get("B50ShowBigger", "Image").equals("Table")) {
+            settings.set("B50ShowBigger", "Table");
+            B50ShowBiggerImage.setSelected(false);
+            B50ShowBiggerTable.setSelected(true);
+        }
+        
+        B50ShowBiggerTG.selectedToggleProperty().addListener((obs, old, val) -> {
+            if (B50ShowBiggerImage.isSelected()) {
+                settings.set("B50ShowBigger", "Image");
+                B50ShowBiggerImage.setSelected(true);
+                B50ShowBiggerTable.setSelected(false);
+            }
+            else if (B50ShowBiggerTable.isSelected()) {
+                settings.set("B50ShowBigger", "Table");
+                B50ShowBiggerImage.setSelected(false);
+                B50ShowBiggerTable.setSelected(true);
+            }
+        });
+
+        GridPane B50ShowPTTGrid = new GridPane();
+        B50ShowPTTGrid.setHgap(10);
+        B50ShowPTTGrid.setVgap(10);
+        Label B50ShowPTTLabel = new Label("B50 포텐셜 표시");
+        B50ShowPTTLabel.setFocusTraversable(false);
+        B50ShowPTTLabel.getStyleClass().add("settingsCategorySubTitle");
+        B50ShowPTTGrid.add(B50ShowPTTLabel, 0, 0);
+        ToggleGroup B50ShowPTTTG = new ToggleGroup();
+        RadioButton B50ShowPTTImage = new RadioButton("포텐셜 표시");
+        B50ShowPTTImage.getStyleClass().add("RadioButton");
+        B50ShowPTTImage.setToggleGroup(B50ShowPTTTG);
+        RadioButton B50ShowPTTTable = new RadioButton("포텐셜 미표시");
+        B50ShowPTTTable.getStyleClass().add("RadioButton");
+        B50ShowPTTTable.setToggleGroup(B50ShowPTTTG);
+        GridPane B50ShowPTTTBGrid = new GridPane();
+        B50ShowPTTTBGrid.setHgap(73);
+        B50ShowPTTTBGrid.add(B50ShowPTTImage, 0, 0);
+        B50ShowPTTTBGrid.add(B50ShowPTTTable, 1, 0);
+        B50ShowPTTGrid.add(B50ShowPTTTBGrid, 0, 1);
+        B50SettingsGrid.add(B50ShowPTTGrid, 0, 13);
+        
+        if (settings.get("B50ShowPTT", "Show").equals("Show")) {
+            settings.set("B50ShowPTT", "Show");
+            B50ShowPTTImage.setSelected(true);
+            B50ShowPTTTable.setSelected(false);
+        }
+        else if (settings.get("B50ShowPTT", "Show").equals("DontShow")) {
+            settings.set("B50ShowPTT", "DontShow");
+            B50ShowPTTImage.setSelected(false);
+            B50ShowPTTTable.setSelected(true);
+        }
+        
+        B50ShowPTTTG.selectedToggleProperty().addListener((obs, old, val) -> {
+            if (B50ShowPTTImage.isSelected()) {
+                settings.set("B50ShowPTT", "Show");
+                B50ShowPTTImage.setSelected(true);
+                B50ShowPTTTable.setSelected(false);
+            }
+            else if (B50ShowPTTTable.isSelected()) {
+                settings.set("B50ShowPTT", "DontShow");
+                B50ShowPTTImage.setSelected(false);
+                B50ShowPTTTable.setSelected(true);
+            }
+        });
+
         GridPane B50SyncGrid = new GridPane();
         B50SyncGrid.setHgap(10);
         B50SyncGrid.setVgap(10);
@@ -10200,15 +11419,16 @@ public class APC extends Application {
         B50SyncGrid.add(B50SyncLabel, 0, 0);
         Button B50SyncBtn = new Button("버전 동기화");
         B50SyncBtn.getStyleClass().add("Buttons");
-        B50SyncBtn.setPrefWidth(150);
+        B50SyncBtn.setPrefWidth(200);
         B50SyncGrid.add(B50SyncBtn, 0, 1);
-        B50SettingsGrid.add(B50SyncGrid, 0, 9);
+        B50SettingsGrid.add(B50SyncGrid, 0, 15);
 
         B50SyncBtn.setOnAction(event -> {
-            B50Menu.setDisable(true);
-            SDAutoInputMenu.setDisable(true);
-            SDManualInputMenu.setDisable(true);
+            //B50Menu.setDisable(true);
+            //SDAutoInputMenu.setDisable(true);
+            // SDManualInputMenu.setDisable(true);
             B50Btn.setDisable(true);
+            Locked = true;
 
             Thread workerThread = new Thread(() -> {
                 try {
@@ -10255,7 +11475,7 @@ public class APC extends Application {
                             B50jsonSetter(song, SDLCopy, copyData, B50Location, current.getDiffIndex());
 
                             double progress = (double) 100 * (i + 1) / total;
-                            String text = String.format("완료: %.2f%%", progress);
+                            String text = String.format("완료: %.2f%% (%d/%d)", progress, i + 1, total);
 
                             Platform.runLater(() -> B50SyncBtn.setText(text));
                         }
@@ -10274,6 +11494,7 @@ public class APC extends Application {
                     SDAutoInputMenu.setDisable(false);
                     SDManualInputMenu.setDisable(false);
                     B50Btn.setDisable(false);
+                    Locked = false;
                 });
             });
 
@@ -10303,7 +11524,7 @@ public class APC extends Application {
             LightTheme.setSelected(true);
             DarkTheme.setSelected(false);
             try {
-                String cssPath = getClass().getResource("/css/APCLight.css").toExternalForm();
+                String cssPath = getClass().getResource("/CSS/APCLight.css").toExternalForm();
                 settingsScroll.getScene().getStylesheets().clear();
                 settingsScroll.getScene().getStylesheets().add(cssPath);
             }
@@ -10311,7 +11532,7 @@ public class APC extends Application {
                 e.printStackTrace();
                 try {
                     settingsScroll.getScene().getStylesheets().clear();
-                    settingsScroll.getScene().getStylesheets().add(new java.io.File("src/main/resources/css/APCLight.css").toURI().toURL().toExternalForm());
+                    settingsScroll.getScene().getStylesheets().add(new java.io.File("src/main/resources/CSS/APCLight.css").toURI().toURL().toExternalForm());
                 }
                 catch (Exception f) {
                     f.printStackTrace();
@@ -10327,6 +11548,10 @@ public class APC extends Application {
             settings.set("Username", "Username");
             Username = "Username";
             UsernameField.setText(Username);
+
+            settings.set("MainLogoShow", "Y");
+            MainLogoYes.setSelected(true);
+            MainLogoNo.setSelected(false);
 
             settings.set("PSTClearStatus", "Track Complete");
             PSTDefaultSelection.setText("Track Complete");
@@ -10373,6 +11598,14 @@ public class APC extends Application {
             settings.set("B5ClearColor", "Y");
             B50ClearColorYes.setSelected(true);
             B50ClearColorNo.setSelected(false);
+
+            settings.set("B50ShowBigger", "Image");
+            B50ShowBiggerImage.setSelected(true);
+            B50ShowBiggerTable.setSelected(false);
+
+            settings.set("B50Show", "Image");
+            B50ShowImage.setSelected(true);
+            B50ShowTable.setSelected(false);
         });
 
         ResetGrid.add(new Label(""), 0, 4);
@@ -10394,6 +11627,8 @@ public class APC extends Application {
 
         BackButton.setOpacity(BBActiveOpacity);
         BackButton.setDisable(false);
+
+        versionLabel.setOpacity(0);
 
         GridPane AppInfoGrid = new GridPane();
         AppInfoGrid.getStyleClass().add("Panes");
@@ -10429,38 +11664,50 @@ public class APC extends Application {
             )
         ), 5, 10);
 
-        Label ArcaeaVersionLabel = new Label("대응 Arcaea 버전");
-        ArcaeaVersionLabel.getStyleClass().add("AppInfoCategoryTitle");
-        AppInfoGrid.add(ArcaeaVersionLabel, 5, 13);
+        Label DesignerLabel = new Label("디자인 및 에셋");
+        DesignerLabel.getStyleClass().add("AppInfoCategoryTitle");
+        AppInfoGrid.add(DesignerLabel, 5, 13);
         AppInfoGrid.add(WLabel(String.format(
-            "       v7.3.1" /*+ "%n"*/ +
+            "       BlueD981" /*+ "%n"*/ +
             ""
             )
         ), 5, 14);
 
-        Label FontLabel = new Label("폰트");
-        FontLabel.getStyleClass().add("AppInfoCategoryTitle");
-        AppInfoGrid.add(FontLabel, 5, 17);
+        Label ArcaeaVersionLabel = new Label("대응 Arcaea 버전");
+        ArcaeaVersionLabel.getStyleClass().add("AppInfoCategoryTitle");
+        AppInfoGrid.add(ArcaeaVersionLabel, 5, 17);
         AppInfoGrid.add(WLabel(String.format(
-            "       [네이버 주식회사 | 프로그램 전체] 나눔고딕" /*+ "%n"*/ +
+            "       v7.3.1" /*+ "%n"*/ +
             ""
             )
         ), 5, 18);
 
-        Label STLabel = new Label("Special Thanks");
-        STLabel.getStyleClass().add("AppInfoCategoryTitle");
-        AppInfoGrid.add(STLabel, 5, 21);
+        Label FontLabel = new Label("폰트");
+        FontLabel.getStyleClass().add("AppInfoCategoryTitle");
+        AppInfoGrid.add(FontLabel, 5, 21);
         AppInfoGrid.add(WLabel(String.format(
-            "       antodeu   |   다크 모드 색상 제의 및 버그 제보" + "%n" +
-            "       mango_nyan   |   버그 제보 및 해결" + "%n" +
-            "       @wytpq   |   B50 난이도별 색상 분류 제의 및 버그 제보" + "%n" +
-            
-            "%n" +
-            "       닉네임/핸들은 특수문자 구분 없이 오름차순으로 정렬합니다."
+            "       [ 네이버 주식회사 | 프로그램 전체 ]\t\t나눔고딕" + "%n" +
+            "       [ Natanael Gama | B50 이미지 ]\t\tExo 2" + "%n" +
+            "       [ Google | B50 이미지 특수문자(〇、) ]\tNoto Sans JP" + "%n" +
+            "       [ Google | B50 이미지 특수문자(⊥⊬) ]\tNoto Sans Math" /*+ "%n"*/ +
+            ""
             )
         ), 5, 22);
 
-        AppInfoGrid.add(new Label(""), 5, 25);
+        Label STLabel = new Label("Special Thanks");
+        STLabel.getStyleClass().add("AppInfoCategoryTitle");
+        AppInfoGrid.add(STLabel, 5, 25);
+        AppInfoGrid.add(WLabel(String.format(
+            "       antodeu\t\t|\t다크 모드 색상 제의 및 버그 제보" + "%n" +
+            "       mango_nyan\t|\t버그 제보 및 해결" + "%n" +
+            "       @wytpq\t\t|\tB50 난이도별 색상 분류 제의 및 버그 제보" + "%n" +
+            
+            "%n%n%n" +
+            "       닉네임/핸들은 특수문자 구분 없이 오름차순으로 정렬합니다."
+            )
+        ), 5, 26);
+
+        AppInfoGrid.add(new Label(""), 5, 29);
 
         ScrollPane AppInfoScroll = new ScrollPane(AppInfoGrid);
         AppInfoScroll.getStyleClass().add("Panes");

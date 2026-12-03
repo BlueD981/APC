@@ -46,19 +46,31 @@
     -fx-text-fill: #333333;
 }
 
+.B50IMGTitle {
+    -fx-font-family: "Exo2Regular";
+    -fx-text-size: 25px;
+}
+.B50IMGTitle2 {
+    -fx-font-family: "FallBack";
+    -fx-text-weight: bold;
+    -fx-text-size: 25px;
+}
+.B50PTTLabel {
+    -fx-border-color: #333333;
+    -fx-border-insets: 5px;
+}
+
 
 
 .ErrorText {
-    -fx-font-family: "NanumGothic";
-    -fx-font-weight: bold;
+    -fx-font-family: "NanumGothicBold";
     -fx-text-fill: #ff3333;
 }
 
 
 
 .label.AppInfoCategoryTitle {
-    -fx-font-family: "NanumGothic";
-    -fx-font-weight: bold;
+    -fx-font-family: "NanumGothicBold";
     -fx-font-size: 18px;
     -fx-text-fill: #333333;
 }
@@ -67,6 +79,16 @@
     -fx-border-insets: 0 !important;
     -fx-padding: 0 !important;
     -fx-background-color: #f4f4f4 !important;
+    -fx-backgroun: #f4f4f4 !important;
+    -fx-focus-color: transparent !important;
+    -fx-faint-focus-color: transparent !important;
+}
+.Panes .corner {
+    -fx-background-insets: 0 !important;
+    -fx-border-insets: 0 !important;
+    -fx-padding: 0 !important;
+    -fx-background-color: #f4f4f4 !important;
+    -fx-backgroun: #f4f4f4 !important;
     -fx-focus-color: transparent !important;
     -fx-faint-focus-color: transparent !important;
 }
@@ -74,14 +96,12 @@
 
 
 .APCTitle1 {
-    -fx-font-family: "NanumGothic";
-    -fx-font-weight: bolder;
+    -fx-font-family: "NanumGothicBold";
     -fx-font-size: 20px;
     -fx-text-fill: #333333;
 }
 .APCTitle2 {
-    -fx-font-family: "NanumGothic";
-    -fx-font-weight: bold;
+    -fx-font-family: "NanumGothicBold";
     -fx-font-size: 16px;
     -fx-text-fill: #333333;
 }
@@ -89,20 +109,17 @@
 
 
 .INFO_APCTitle1 {
-    -fx-font-family: "NanumGothic";
-    -fx-font-weight: bolder;
+    -fx-font-family: "NanumGothicExtraBold";
     -fx-font-size: 25px;
     -fx-text-fill: #333333;
 }
 .INFO_APCTitle2 {
-    -fx-font-family: "NanumGothic";
-    -fx-font-weight: bold;
+    -fx-font-family: "NanumGothicBold";
     -fx-font-size: 21px;
     -fx-text-fill: #333333;
 }
 .INFO_VersionInfo {
-    -fx-font-family: "NanumGothic";
-    -fx-font-weight: bold;
+    -fx-font-family: "NanumGothicBold";
     -fx-font-size: 15px;
     -fx-text-fill: #333333;
 }
@@ -110,20 +127,17 @@
 
 
 .SETTINGSTITLE {
-    -fx-font-family: "NanumGothic";
-    -fx-font-weight: bolder;
+    -fx-font-family: "NanumGothicExtraBold";
     -fx-font-size: 30;
     -fx-fill: #333333;
 }
 .settingsCategoryTitle {
-    -fx-font-family: "NanumGothic";
-    -fx-font-weight: bold;
+    -fx-font-family: "NanumGothicBold";
     -fx-font-size: 24px;
     -fx-text-fill: #333333;
 }
 .settingsCategorySubTitle {
-    -fx-font-family: "NanumGothic";
-    -fx-font-weight: bold;
+    -fx-font-family: "NanumGothicBold";
     -fx-font-size: 18px;
     -fx-text-fill: #333333;
 }
