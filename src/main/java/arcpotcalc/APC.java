@@ -113,7 +113,7 @@ public class APC extends Application {
     private StackPane rootLayout;
     private StackPane contentArea;
 
-    private String version = "5.3";
+    private String version = "5.3.1";
     private String info = String.format("Arcaea Potential Calculator (ver. %s)", version);
     private String OS;
     
@@ -1836,7 +1836,7 @@ public class APC extends Application {
         B50AVGTextI.setLayoutY(320);
         B50IMG.getChildren().add(B50AVGTextI);
 
-        LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
+        LocalDate today = LocalDate.now(ZoneId.systemDefault());
         String formattedDate = today.format(DateTimeFormatter.ofPattern("yyyy/MM/dd"));
         
         Label B50DateTextI = new Label(formattedDate);
@@ -1920,6 +1920,9 @@ public class APC extends Application {
                 B50IMGTitleLabel.setFont(Exo2Title);
             }
             else if (B50IMGSong.getTitle().contains("〇、")) {
+                B50IMGTitleLabel.setFont(FallBack2);
+            }
+            else if (B50IMGSong.getTitle().contains("......已至。")) {
                 B50IMGTitleLabel.setFont(FallBack2);
             }
             else {
@@ -3039,7 +3042,12 @@ public class APC extends Application {
                 saveWindow(song, isCleared, score);
             }
             catch (Exception e) {
-                showErrorMessage("점수 확인", String.format("유효하지 않은 점수입니다." + "%n" + "점수는 %s 이하, 0 이상의 정수여야 합니다.", 10000000 + song.getNotes(diffInt)), "확인", 395, 120);
+                try {
+                    showErrorMessage("점수 확인", String.format("유효하지 않은 점수입니다." + "%n" + "점수는 %s 이하, 0 이상의 정수여야 합니다.", 10000000 + song.getNotes(diffInt)), "확인", 395, 120);
+                }
+                catch (Exception f) {
+                    showErrorMessage("선택 확인", "악곡이 선택되지 않았습니다.", "학인", 275, 105);
+                }
             }
         });
 
